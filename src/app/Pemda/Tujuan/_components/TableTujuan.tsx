@@ -30,7 +30,6 @@ function TableTujuan({ tahun, bulanLabel, tujuansPemda, canEdit, handleOpenPrint
                     </th>
                     <th rowSpan={2} className="border-r border-b py-4 px-6 border-gray-300 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penunjang</span><span>(11)</span></div></th>
                     <th rowSpan={2} className="border-r border-b py-4 px-6 border-gray-300 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penghambat</span><span>(12)</span></div></th>
-                    <th rowSpan={2} className="border-r border-b py-4 px-6 border-gray-300 min-w-[120px] text-center"><div className="flex flex-col items-center"><span>Aksi</span><span>(13)</span></div></th>
                 </tr>
                 <tr className="text-white bg-red-500">
                     <th className="border-b border-r py-2 px-6 border-gray-300 min-w-[50px] text-center"><div className="flex flex-col items-center"><span>Target (%)</span><span>(7)</span></div></th>

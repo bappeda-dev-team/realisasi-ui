@@ -180,10 +180,9 @@ export default function SasaranPage() {
   };
 
   const renderSyncButton = () => {
-    if (hideSyncButton) return null;
     return (
-    <div className="flex justify-end mb-2 mr-2 mt-2">
-      <ButtonSky className="px-5 py-2 text-base font-medium" onClick={() => setIsSyncModalOpen(true)} disabled={isSyncing || penetapanLoading}>
+    <div className="flex justify-end gap-4 mb-2 mr-2 mt-2">
+      {!hideSyncButton && <ButtonSky className="px-5 py-2 text-base font-medium" onClick={() => setIsSyncModalOpen(true)} disabled={isSyncing || penetapanLoading}>
         {isSyncing ? (
           <div className="flex items-center gap-2">
             <span className="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span>
@@ -195,7 +194,10 @@ export default function SasaranPage() {
             <span>Sinkronisasi</span>
           </div>
         )}
-      </ButtonSky>
+      </ButtonSky>}
+      <button type="button" onClick={handleOpenPrintPreview} className="rounded-lg border border-emerald-500 px-5 py-2 text-base font-medium text-emerald-700 hover:bg-emerald-50">
+        Cetak
+      </button>
     </div>
   );
   };

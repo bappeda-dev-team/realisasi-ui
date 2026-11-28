@@ -85,13 +85,6 @@ const RowTujuanComponent: React.FC<RowTujuanComponentProps> = ({
                                 Tidak ada target
                             </td>
                         )}
-                        {indikatorIndex === 0 && targetIndex === 0 && (
-                            <td rowSpan={totalRows} className="border border-red-400 px-6 py-4 text-center">
-                                <ButtonGreenBorder className="w-full" onClick={handleOpenPrintPreview}>
-                                    Cetak
-                                </ButtonGreenBorder>
-                            </td>
-                        )}
                     </tr>
                 ));
             })}
@@ -185,11 +178,6 @@ const EmptyIndikatorRow: React.FC<{
                         Faktor
                     </ButtonGreenBorder>
                 </div>
-            </td>
-            <td className="border border-red-400 px-6 py-4 text-center">
-                <ButtonGreenBorder className="w-full" onClick={handleOpenPrintPreview}>
-                    Cetak
-                </ButtonGreenBorder>
             </td>
         </tr>
     );

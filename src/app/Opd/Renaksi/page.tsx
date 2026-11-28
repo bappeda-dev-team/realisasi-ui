@@ -154,7 +154,6 @@ export default function RenaksiOpdPage() {
         { content: `Keterangan Capaian (${bulanName})`, rowSpan: 2 },
         { content: `Faktor Penunjang (${bulanName})`, rowSpan: 2 },
         { content: `Faktor Penghambat (${bulanName})`, rowSpan: 2 },
-        { content: 'Aksi', rowSpan: 2 },
       ],
       [
         'Target (%)',
@@ -192,14 +191,12 @@ export default function RenaksiOpdPage() {
         sanitizeForPdf(formatPercentageText(row.keteranganCapaian ?? '-')),
         sanitizeForPdf(row.faktorPenunjang),
         sanitizeForPdf(row.faktorPenghambat),
-        index === 0 ? 'Cetak' : '-',
       ]
     })
 
     const columnStyles: Record<number, { halign?: 'left' | 'center' | 'right'; cellWidth?: number }> = {
       0: { cellWidth: 24, halign: 'center' },
       5: { halign: 'right' },
-      21: { halign: 'center' },
     }
 
     for (let columnIndex = 6; columnIndex <= 17; columnIndex += 1) {
@@ -268,11 +265,9 @@ export default function RenaksiOpdPage() {
   }
 
   const renderSyncButton = () => {
-    if (hideSyncButton) return null
-
     return (
-      <div className="flex justify-end mb-2 mr-2 mt-2">
-        <ButtonSky
+      <div className="flex justify-end gap-4 mb-2 mr-2 mt-2">
+        {!hideSyncButton && <ButtonSky
           className="px-5 py-2 text-base font-medium"
           onClick={() => setIsSyncModalOpen(true)}
           disabled={isSyncing || loading}
@@ -288,7 +283,10 @@ export default function RenaksiOpdPage() {
               <span>Sinkronisasi Penetapan</span>
             </div>
           )}
-        </ButtonSky>
+        </ButtonSky>}
+        <button type="button" onClick={handleOpenPrintPreview} className="rounded-lg border border-emerald-500 px-5 py-2 text-base font-medium text-emerald-700 hover:bg-emerald-50">
+          Cetak
+        </button>
       </div>
     )
   }

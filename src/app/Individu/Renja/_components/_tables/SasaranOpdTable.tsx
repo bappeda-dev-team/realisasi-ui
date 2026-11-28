@@ -273,7 +273,7 @@ const SasaranOpdTable = () => {
         const canSync = kodeOpd && yearLabel && monthKey;
 
         return (
-            <div className="flex justify-end mb-2 mr-2 mt-2">
+            <div className="flex justify-end gap-4 mb-2 mr-2 mt-2">
                 <ButtonSky className="px-5 py-2 text-base font-medium" onClick={() => setIsSyncModalOpen(true)} disabled={!canSync || isSyncing || loading}>
                     {isSyncing ? (
                         <div className="flex items-center gap-2">
@@ -287,6 +287,9 @@ const SasaranOpdTable = () => {
                         </div>
                     )}
                 </ButtonSky>
+                <button type="button" onClick={handleOpenPrintPreview} className="rounded-lg border border-emerald-500 px-5 py-2 text-base font-medium text-emerald-700 hover:bg-emerald-50">
+                    Cetak
+                </button>
             </div>
         );
     };
@@ -371,12 +374,6 @@ const SasaranOpdTable = () => {
                                     >
                                         <div className="flex flex-col items-center"><span>Faktor Penghambat</span><span>(11)</span></div>
                                     </th>
-                                    <td
-                                        rowSpan={2}
-                                        className="border-l border-b px-6 py-3 min-w-[120px] text-center"
-                                    >
-                                        <div className="flex flex-col items-center"><span>Aksi</span><span>(12)</span></div>
-                                    </td>
                                 </tr>
                                 <tr className={headerColor}>
                                     <th className="border-l border-r border-b px-6 py-3 min-w-[80px]"><div className="flex flex-col items-center"><span>Target (%)</span><span>(6)</span></div></th>
@@ -435,18 +432,6 @@ const SasaranOpdTable = () => {
                                                     <span>{target?.faktorPenghambat || "-"}</span>
                                                 </div>
                                             </td>
-                                            {targetIndex === 0 && (
-                                                <td rowSpan={targets.length} className="border-r border-b border-emerald-500 px-6 py-4">
-                                                    <div className="flex flex-col items-center gap-2">
-                                                        <ButtonGreenBorder
-                                                            className="w-full"
-                                                            onClick={handleOpenPrintPreview}
-                                                        >
-                                                            Cetak
-                                                        </ButtonGreenBorder>
-                                                    </div>
-                                                </td>
-                                            )}
                                         </tr>
                                     ));
                                 })}

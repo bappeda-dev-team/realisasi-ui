@@ -68,13 +68,6 @@ export default function RowSasaranComponent({ no, sasaranOpd, tahun, handleOpenP
                             </td>
                         )}
 
-                        {targetIndex === 0 && (
-                            <td rowSpan={rowSpan} className="border border-emerald-500 px-6 py-4 text-center">
-                                <ButtonGreenBorder className="w-full" onClick={handleOpenPrintPreview}>
-                                    Cetak
-                                </ButtonGreenBorder>
-                            </td>
-                        )}
                     </tr>
                 ));
             })}
@@ -119,11 +112,6 @@ const EmptyIndikatorRow: React.FC<EmptyIndikatorSasaran> = ({ sasaranOpd, no, ta
                 <div className="flex flex-col items-center gap-1">
                     <span>-</span>
                 </div>
-            </td>
-            <td className="border-l border-b border-emerald-500 px-6 py-4 text-center">
-                <ButtonGreenBorder className="w-full" onClick={handleOpenPrintPreview}>
-                    Cetak
-                </ButtonGreenBorder>
             </td>
         </tr>
     )

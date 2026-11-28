@@ -101,9 +101,6 @@ const Table: React.FC<TableProps> = ({
             <th colSpan={6} className="border-l border-b px-6 py-3 min-w-[100px] text-center uppercase">
               Realisasi - Renaksi
             </th>
-            <td rowSpan={2} className="border-l border-b px-6 py-3 min-w-[120px] text-center">
-              <div className="flex flex-col items-center"><span>Aksi</span><span>(13)</span></div>
-            </td>
           </tr>
           <tr className={headerColor}>
             <th className="border-l border-b px-3 py-2 min-w-[70px]"><div className="flex flex-col items-center"><span>Target (%)</span><span>(7)</span></div></th>
@@ -160,17 +157,6 @@ const Table: React.FC<TableProps> = ({
                 <FaktorCell
                   value={row.faktorPenghambat}
                 />
-              </td>
-              <td className="border-r border-b border-emerald-500 px-6 py-4">
-                <div className="flex flex-col items-center gap-2">
-                  {index === 0 ? (
-                    <ButtonGreenBorder className="w-full" onClick={onPrint}>
-                      Cetak
-                    </ButtonGreenBorder>
-                  ) : (
-                    <span className="text-xs text-gray-400">-</span>
-                  )}
-                </div>
               </td>
             </tr>
           ))}

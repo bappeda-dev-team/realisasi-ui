@@ -123,7 +123,7 @@ const SasaranPage = () => {
   };
 
   const renderSyncButton = () => (
-    <div className="flex justify-end mb-2 mr-2 mt-2">
+    <div className="flex justify-end gap-4 mb-2 mr-2 mt-2">
       <ButtonSky className="px-5 py-2 text-base font-medium" onClick={() => setIsSyncModalOpen(true)} disabled={isSyncing || realisasiLoading}>
         {isSyncing ? (
           <div className="flex items-center gap-2">
@@ -137,6 +137,9 @@ const SasaranPage = () => {
           </div>
         )}
       </ButtonSky>
+      <button type="button" onClick={handleOpenPrintPreview} className="rounded-lg border border-emerald-500 px-5 py-2 text-base font-medium text-emerald-700 hover:bg-emerald-50">
+        Cetak
+      </button>
     </div>
   );
 
