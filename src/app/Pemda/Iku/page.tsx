@@ -277,7 +277,12 @@ const IkuPage = () => {
 
   return (
     <div className="overflow-auto grid gap-2">
-      <h2 className="text-lg font-semibold mb-2">Realisasi IKU Pemda - {selectedTahunValue} - {bulanName}</h2>
+      <div className="flex items-center justify-between mb-2">
+        <h2 className="text-lg font-semibold">Realisasi IKU Pemda - {selectedTahunValue} - {bulanName}</h2>
+        <button type="button" onClick={handleOpenPrintPreview} className="rounded-lg border border-emerald-500 px-5 py-2 text-base font-medium text-emerald-700 hover:bg-emerald-50">
+          Cetak
+        </button>
+      </div>
       <div className="mt-2 rounded-t-lg border border-red-400">
         <TableIku
           tahun={selectedTahunValue}

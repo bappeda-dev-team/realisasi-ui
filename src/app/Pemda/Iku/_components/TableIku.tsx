@@ -25,7 +25,6 @@ export default function TableIku({ tahun, bulan, ikuPemda, targetRealisasiCapaia
                     </th>
                     <th rowSpan={2} className="border-r border-b px-6 py-3 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penunjang</span><span>(10)</span></div></th>
                     <th rowSpan={2} className="border-r border-b px-6 py-3 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penghambat</span><span>(11)</span></div></th>
-                    <th rowSpan={2} className="border-r border-b px-6 py-3 min-w-[120px] text-center"><div className="flex flex-col items-center"><span>Aksi</span><span>(12)</span></div></th>
                 </tr>
                 <tr className="text-white bg-sky-500">
                     <th className="border-b border-r py-2 px-6 border-gray-300 min-w-[50px] text-center"><div className="flex flex-col items-center"><span>Target (%)</span><span>(6)</span></div></th>

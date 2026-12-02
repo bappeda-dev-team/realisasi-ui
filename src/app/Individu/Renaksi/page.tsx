@@ -35,7 +35,7 @@ const SasaranPage = () => {
   return (
     <div className="transition-all ease-in-out duration-500">
       <div className="flex items-center mb-2">
-        <h2 className="text-lg font-semibold">Renaksi {dataLabel} - {activatedTahun} - {monthLabel}</h2>
+        <h2 className="text-lg font-semibold">Renaksi {isLevel1 ? 'Individu' : dataLabel} - {activatedTahun} - {monthLabel}</h2>
       </div>
       <Table />
     </div>

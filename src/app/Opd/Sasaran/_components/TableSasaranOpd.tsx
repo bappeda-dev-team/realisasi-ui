@@ -22,7 +22,6 @@ export default function TableSasaranOpd({ tahun, sasaranOpd, handleOpenPrintPrev
                     <th colSpan={4} className="border-l border-b px-6 py-3 min-w-[100px]">Realisasi - Sasaran</th>
                     <th rowSpan={2} className="border-l border-b px-6 py-3 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penunjang</span><span>(10)</span></div></th>
                     <th rowSpan={2} className="border-l border-b px-6 py-3 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penghambat</span><span>(11)</span></div></th>
-                    <th rowSpan={2} className="border-l border-b px-6 py-3 min-w-[120px] text-center"><div className="flex flex-col items-center"><span>Aksi</span><span>(12)</span></div></th>
                 </tr>
                 <tr className="bg-emerald-500 text-white">
                     <th className="border-l border-b px-6 py-3 min-w-[50px]"><div className="flex flex-col items-center"><span>Target (%)</span><span>(6)</span></div></th>

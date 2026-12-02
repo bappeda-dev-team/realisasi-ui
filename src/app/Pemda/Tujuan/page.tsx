@@ -80,9 +80,11 @@ export default function Tujuan() {
                     targetId: tgt.kode_target,
                     target: String(tgt.target),
                     realisasi: tgt.realisasi,
+                    realisasiBulanan: tgt.realisasi_bulanan ?? null,
                     capaian: tgt.capaian !== null && tgt.capaian !== undefined ? String(tgt.capaian) : "",
                     keteranganCapaian: tgt.keterangan_capaian,
-                    jenisRealisasi: tgt.jenis_realisasi ?? null,
+                     jenisRealisasi: tgt.jenis_realisasi ?? null,
+                     tipeRealisasi: tgt.tipe_realisasi ?? null,
                     faktorPenunjang: tgt.faktor_penunjang,
                     faktorPenghambat: tgt.faktor_penghambat,
                     satuan: tgt.satuan,
@@ -131,7 +133,7 @@ export default function Tujuan() {
     };
 
     const renderSyncButton = () => (
-        <div className="flex justify-end mb-2 mr-2 mt-2">
+        <div className="flex justify-end gap-4 mb-2 mr-2 mt-2">
             <ButtonSky className="px-5 py-2 text-base font-medium" onClick={() => setIsSyncModalOpen(true)} disabled={isSyncing || realisasiLoading}>
                 {isSyncing ? (
                     <div className="flex items-center gap-2">
@@ -145,6 +147,9 @@ export default function Tujuan() {
                     </div>
                 )}
             </ButtonSky>
+            <button type="button" onClick={handleOpenPrintPreview} className="rounded-lg border border-emerald-500 px-5 py-2 text-base font-medium text-emerald-700 hover:bg-emerald-50">
+                Cetak
+            </button>
         </div>
     );
 

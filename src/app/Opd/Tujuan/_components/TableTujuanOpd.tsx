@@ -111,15 +111,6 @@ function TableTujuan({
               <span>(11)</span>
             </div>
           </th>
-          <th
-            rowSpan={2}
-            className="border-r border-b py-4 px-6 border-gray-300 min-w-[120px] text-center"
-          >
-            <div className="flex flex-col items-center">
-              <span>Aksi</span>
-              <span>(12)</span>
-            </div>
-          </th>
         </tr>
         <tr className="text-white bg-red-500">
           <th className="border-b border-r py-2 px-6 border-gray-300 min-w-[50px] text-center">
@@ -166,7 +157,7 @@ function TableTujuan({
           ))
         ) : (
           <tr>
-            <td colSpan={12} className="p-4 text-center text-gray-500">
+            <td colSpan={11} className="p-4 text-center text-gray-500">
               Tidak ada data tujuan OPD
             </td>
           </tr>

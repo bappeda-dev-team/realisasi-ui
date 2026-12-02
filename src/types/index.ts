@@ -1,3 +1,5 @@
+export type TipeRealisasi = "KUMULATIF" | "NON_KUMULATIF";
+export type TipeRealisasiValue = TipeRealisasi | null;
 export type JenisRealisasi = "NAIK" | "TURUN";
 export type JenisRealisasiValue = JenisRealisasi | null;
 
@@ -81,6 +83,7 @@ export interface RealisasiTujuan {
   kode_indikator: string;
   kode_target: string;
   realisasi: number;
+  realisasi_bulanan?: number | null;
   satuan: string;
   tahun: string;
   bulan: string;
@@ -95,6 +98,7 @@ export interface RealisasiTujuan {
   capaian: number;
   hasil_capaian: string;
   jenis_realisasi: string;
+  tipe_realisasi?: TipeRealisasiValue;
   created_by: string;
   last_modified_by: string;
   bukti_pendukung: string;
@@ -115,8 +119,10 @@ export interface TargetRealisasiCapaian {
   targetId: string;
   target: string;
   realisasi: number;
+  realisasiBulanan?: number | null;
   capaian: string;
   keteranganCapaian: string;
+  tipeRealisasi?: TipeRealisasiValue;
   jenisRealisasi?: JenisRealisasiValue;
   faktorPenunjang?: string | null;
   faktorPenghambat?: string | null;
@@ -151,7 +157,8 @@ export interface TujuanRequest {
   satuan: string;
   tahun: string;
   bulan: string;
-  jenisRealisasi: JenisRealisasi;
+  tipeRealisasi: TipeRealisasi;
+  jenisRealisasi: JenisRealisasiValue;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
 }
@@ -165,7 +172,7 @@ export interface SasaranRequest {
   satuan: string;
   tahun: string;
   bulan: string;
-  jenisRealisasi: JenisRealisasi;
+  jenisRealisasi: JenisRealisasiValue;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
 }
@@ -381,7 +388,7 @@ export interface RenaksiIndividuRealisasiRequest {
   tahun: string;
   bulan: string;
   satuan: string;
-  jenisRealisasi: JenisRealisasi;
+  jenisRealisasi: JenisRealisasiValue;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
 }
@@ -443,7 +450,7 @@ export interface RekinRealisasiRequest {
   kodeIndikatorPKrekin: string;
   kodeTargetPKrekin: string;
   realisasi: number;
-  jenisRealisasi: JenisRealisasi;
+  jenisRealisasi: JenisRealisasiValue;
   tahun: string;
   bulan: string;
   buktiPendukung?: string | null;
@@ -810,6 +817,7 @@ export interface TujuanOpdPenetapanTarget {
   capaian: number | null;
   keterangan_capaian: string | null;
   jenis_realisasi?: JenisRealisasiValue;
+  tipe_realisasi?: TipeRealisasiValue;
   faktor_penunjang?: string | null;
   faktor_penghambat?: string | null;
   bukti_pendukung?: string | null;
@@ -907,7 +915,7 @@ export interface TujuanOpdRealisasiPayload {
   kodeIndikator: string;
   kodeTarget: string;
   realisasi: number;
-  jenisRealisasi: JenisRealisasi;
+  jenisRealisasi: JenisRealisasiValue;
   tahun: string;
   bulan: string;
   kodeOpd: string;
@@ -1723,8 +1731,10 @@ export interface TujuanPemdaPenetapanTarget {
   satuan: string;
   target: number;
   realisasi: number;
+  realisasi_bulanan?: number | null;
   capaian: number;
   keterangan_capaian: string;
+  tipe_realisasi?: TipeRealisasiValue;
   jenis_realisasi?: JenisRealisasiValue;
   faktor_penunjang: string;
   faktor_penghambat: string;

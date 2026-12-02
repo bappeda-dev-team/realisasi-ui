@@ -678,10 +678,9 @@ const Table = () => {
     };
 
     const renderSyncButton = () => {
-        if (hideSyncButton) return null;
         return (
-        <div className="flex justify-end mb-2 mr-2 mt-2">
-            <ButtonSky className="px-5 py-2 text-base font-medium" onClick={() => setIsSyncModalOpen(true)} disabled={isSyncing || loading}>
+        <div className="flex justify-end gap-4 mb-2 mr-2 mt-2">
+            {!hideSyncButton && <ButtonSky className="px-5 py-2 text-base font-medium" onClick={() => setIsSyncModalOpen(true)} disabled={isSyncing || loading}>
                 {isSyncing ? (
                     <div className="flex items-center gap-2">
                         <span className="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span>
@@ -693,7 +692,10 @@ const Table = () => {
                         <span>Sinkronisasi</span>
                     </div>
                 )}
-            </ButtonSky>
+            </ButtonSky>}
+            <button type="button" onClick={handleOpenPrintPreview} className="rounded-lg border border-emerald-500 px-5 py-2 text-base font-medium text-emerald-700 hover:bg-emerald-50">
+                Cetak
+            </button>
         </div>
     );
     };
@@ -728,7 +730,6 @@ const Table = () => {
                             <th colSpan={4} className="border-l border-b px-6 py-3 min-w-[100px]">Renja Pagu</th>
                             <th rowSpan={2} className="border-l border-b px-6 py-3 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penunjang</span><span>(12)</span></div></th>
                             <th rowSpan={2} className="border-l border-b px-6 py-3 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penghambat</span><span>(13)</span></div></th>
-                            <th rowSpan={2} className="border-l border-b px-6 py-3 min-w-[120px] text-center"><div className="flex flex-col items-center"><span>Aksi</span><span>(14)</span></div></th>
                         </tr>
                         <tr className={headerColor}>
                             <th className="border-l border-b px-6 py-3 min-w-[80px]"><div className="flex flex-col items-center"><span>Target (%)</span><span>(4)</span></div></th>
@@ -837,13 +838,6 @@ const Table = () => {
                                                         </div>
                                                     </td>
                                                 </>
-                                            )}
-                                            {isFirstRowInProgram && (
-                                                <td rowSpan={programRowSpans.get(row.programKey) ?? 1} className="border-x border-b border-sky-600 px-6 py-4 text-center align-middle">
-                                                    <ButtonGreenBorder onClick={handleOpenPrintPreview}>
-                                                        Cetak
-                                                    </ButtonGreenBorder>
-                                                </td>
                                             )}
                                         </>
                                     );

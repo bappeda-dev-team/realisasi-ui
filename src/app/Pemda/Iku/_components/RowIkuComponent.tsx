@@ -51,11 +51,6 @@ export default function RowIkuComponent({
                 <td className="border-r border-b border-sky-500 px-6 py-4 text-center">
                     {targetList.length > 0 ? targetList[0].faktorPenghambat || "-" : "-"}
                 </td>
-                <td className="border border-sky-500 px-6 py-4 text-center">
-                    <ButtonGreenBorder className="w-full" onClick={handleOpenPrintPreview}>
-                        Cetak
-                    </ButtonGreenBorder>
-                </td>
             </tr>
         </>
     )

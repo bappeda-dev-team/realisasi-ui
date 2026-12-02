@@ -30,7 +30,7 @@ const ColTargetTujuanComponent: React.FC<TargetColProps> = ({ target, realisasi,
       <td className="border border-red-400 px-6 py-4 text-center">{convertToDisplayString(target)}</td>
       <td className="border border-red-400 px-6 py-4 text-center">
         <div className="flex flex-col items-center gap-2">
-          <span>{convertToDisplayString(realisasi)}</span>
+           <span>{convertToDisplayString(realisasi)}</span>
           {canEdit && handleClick && (
             <ButtonGreenBorder
               className="w-full"
