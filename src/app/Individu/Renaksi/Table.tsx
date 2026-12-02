@@ -427,19 +427,20 @@ const Table = () => {
 
   return (
     <>
-      <div className="overflow-auto m-2 rounded-t-xl">
+      <div className="m-2 rounded-t-xl">
         <div className="flex justify-end mb-2 mr-2 mt-2">
           <button type="button" onClick={handleOpenPrintPreview} className="rounded-lg border border-emerald-500 px-5 py-2 text-base font-medium text-emerald-700 hover:bg-emerald-50">
             Cetak
           </button>
         </div>
-        {isLevel1 ? (
-          <OpdTable
-            rows={opdRows}
-            onPrint={handleOpenPrintPreview}
-            headerColor={headerColor}
-          />
-        ) : <table id="print-area-renaksi" className="w-full">
+        <div className="overflow-auto">
+          {isLevel1 ? (
+            <OpdTable
+              rows={opdRows}
+              onPrint={handleOpenPrintPreview}
+              headerColor={headerColor}
+            />
+          ) : <table id="print-area-renaksi" className="w-full">
           <thead>
             <tr className={`text-xm ${headerColor}`}>
               <td
@@ -576,7 +577,8 @@ const Table = () => {
               );
             })}
           </tbody>
-        </table>}
+          </table>}
+        </div>
       </div>
       {canEditRealisasi && (
         <FormModal
@@ -641,7 +643,7 @@ const Table = () => {
           ></div>
           <div className="relative z-10 w-[95vw] max-w-6xl rounded-lg bg-white p-4 shadow-lg">
             <div className="mb-3 border-b pb-2">
-              <h2 className="text-lg font-semibold uppercase">Preview Cetak Renaksi {dataLabel}</h2>
+              <h2 className="text-lg font-semibold uppercase">Preview Cetak Renaksi Individu</h2>
               <p className="text-sm text-gray-600">Periksa tampilan sebelum mengunduh PDF.</p>
             </div>
 

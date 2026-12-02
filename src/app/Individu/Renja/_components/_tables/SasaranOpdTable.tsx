@@ -27,7 +27,11 @@ interface TableRow {
     targets: RekinTarget[];
 }
 
-const SasaranOpdTable = () => {
+interface SasaranOpdTableProps {
+    hideTitle?: boolean;
+}
+
+const SasaranOpdTable = ({ hideTitle = false }: SasaranOpdTableProps) => {
     const { user } = useUserContext();
     const { activatedDinas, activatedTahun, activatedBulan, namaDinas, activatedLevelRole } = useFilterContext();
     const canBypassNip = user?.roles.includes(ROLES.SUPER_ADMIN) || user?.roles.includes(ROLES.ADMIN_OPD);
@@ -305,9 +309,11 @@ const SasaranOpdTable = () => {
     return (
         <>
             <div className="m-2 rounded-t-xl">
-                <div className="flex justify-between items-center px-4 py-3">
-                    <h3 className="font-semibold text-gray-800 text-lg">Sasaran OPD</h3>
-                </div>
+                {!hideTitle && (
+                    <div className="flex justify-between items-center px-4 py-3">
+                        <h3 className="font-semibold text-gray-800 text-lg">Sasaran OPD</h3>
+                    </div>
+                )}
                 {renderSyncButton()}
                 {loading ? (
                     <div className="rounded border border-emerald-200 px-4 py-6 text-center">

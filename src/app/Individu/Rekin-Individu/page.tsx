@@ -28,7 +28,7 @@ const TujuanPage = () => {
     }
 
     return (
-        <div className="overflow-auto grid gap-2">
+        <div className="grid min-w-0 w-full gap-2">
             <div className="flex items-center mb-2">
                 <h2 className="text-lg font-semibold">Rencana Kinerja Individu - {activatedTahun} - {monthLabel}</h2>
             </div>

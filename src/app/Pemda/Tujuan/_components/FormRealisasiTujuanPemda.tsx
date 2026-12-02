@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { ButtonSky } from '@/components/Global/Button/button';
-import { FormProps, TargetRealisasiCapaian, TujuanRequest, RealisasiTujuan, JenisRealisasi } from '@/types';
+import { FormProps, TargetRealisasiCapaian, TujuanRequest, RealisasiTujuan, TipeRealisasi } from '@/types';
 import { LoadingButtonClip } from '@/components/Global/Loading';
 import { useSubmitData } from '@/hooks/useSubmitData'
 import { getMonthKey } from '@/lib/months';
-import { DEFAULT_JENIS_REALISASI, JENIS_REALISASI_OPTIONS } from '@/lib/jenis-realisasi';
+import { DEFAULT_TIPE_REALISASI, TIPE_REALISASI_OPTIONS } from '@/lib/tipe-realisasi';
 import { getSessionId, notifySessionExpired } from '@/lib/session';
 
 const FormRealisasiTujuanPemda: React.FC<FormProps<TargetRealisasiCapaian[], RealisasiTujuan[]> & { tahun: number; bulan: string; bulanLabel?: string }> = ({
@@ -34,11 +34,12 @@ const FormRealisasiTujuanPemda: React.FC<FormProps<TargetRealisasiCapaian[], Rea
                 kodeTujuanPemda: indikator.tujuanId,
                 kodeIndikator: indikator.indikatorId,
                 kodeTarget: indikator.targetId,
-                realisasi: indikator.realisasi,
+                realisasi: indikator.realisasiBulanan ?? indikator.realisasi,
                 satuan: indikator.satuan,
                 tahun: indikator.tahun,
+                tipeRealisasi: indikator.tipeRealisasi ?? DEFAULT_TIPE_REALISASI,
+                jenisRealisasi: null,
                 bulan: (indikator.bulan || normalizedBulan) ?? '',
-                jenisRealisasi: indikator.jenisRealisasi ?? DEFAULT_JENIS_REALISASI,
                 buktiPendukung: indikator.buktiPendukung ?? '',
                 keteranganBuktiPendukung: indikator.keteranganBuktiPendukung ?? '',
             })
@@ -76,11 +77,11 @@ const FormRealisasiTujuanPemda: React.FC<FormProps<TargetRealisasiCapaian[], Rea
         );
     };
 
-    const handleJenisRealisasiChange = (kodeIndikator: string, tahun: string, kodeTarget: string, value: JenisRealisasi) => {
+    const handleTipeRealisasiChange = (kodeIndikator: string, tahun: string, kodeTarget: string, value: TipeRealisasi) => {
         setFormData((prev) =>
             prev.map((item) =>
                 item.kodeIndikator === kodeIndikator && item.tahun === tahun && item.kodeTarget === kodeTarget
-                    ? { ...item, jenisRealisasi: value }
+                    ? { ...item, tipeRealisasi: value }
                     : item
             )
         );
@@ -159,7 +160,7 @@ const FormRealisasiTujuanPemda: React.FC<FormProps<TargetRealisasiCapaian[], Rea
 
         const results: RealisasiTujuan[] = [];
         for (const item of formData) {
-            const result = await submit(item);
+            const result = await submit({ ...item, jenisRealisasi: null });
             if (result) {
                 results.push(result);
             } else {
@@ -197,40 +198,58 @@ const FormRealisasiTujuanPemda: React.FC<FormProps<TargetRealisasiCapaian[], Rea
                             </p>
                         </div>
                         <div>
-                            <label className="uppercase text-xs font-bold text-gray-700 mb-1 block" htmlFor={`realisasi-${ind.indikatorId}-${ind.targetId}`}>
-                                Realisasi:
-                            </label>
-                            <input
-                                id={`realisasi-${ind.indikatorId}-${ind.targetId}`}
-                                type="text"
-                                className="w-full border rounded px-2 py-1 text-sm"
-                                name={`realisasi[${ind.targetRealisasiId ?? ind.targetId}][${ind.tahun}]`}
-                                value={convertToDisplayString(formData.find((f) => f.kodeIndikator === ind.indikatorId && f.tahun === ind.tahun && f.kodeTarget === ind.targetId)?.realisasi ?? null)}
-                                onChange={(e) => handleChange(ind.indikatorId, ind.tahun, ind.targetId, e.target.value)}
-                                placeholder="Masukkan nilai realisasi..."
-                            />
-                        </div>
-                        <div>
-                            <label className="uppercase text-xs font-bold text-gray-700 mb-1 block" htmlFor={`jenisRealisasi-${ind.indikatorId}-${ind.targetId}`}>
-                                Jenis Realisasi:
+                            <label className="uppercase text-xs font-bold text-gray-700 mb-1 block" htmlFor={`tipeRealisasi-${ind.indikatorId}-${ind.targetId}`}>
+                                Tipe Realisasi:
                             </label>
                             {(() => {
-                                const current = formData.find((f) => f.kodeIndikator === ind.indikatorId && f.tahun === ind.tahun && f.kodeTarget === ind.targetId)?.jenisRealisasi ?? DEFAULT_JENIS_REALISASI;
+                                const current = formData.find((f) => f.kodeIndikator === ind.indikatorId && f.tahun === ind.tahun && f.kodeTarget === ind.targetId)?.tipeRealisasi ?? DEFAULT_TIPE_REALISASI;
                                 return (
                                     <>
                                         <select
-                                            id={`jenisRealisasi-${ind.indikatorId}-${ind.targetId}`}
+                                            id={`tipeRealisasi-${ind.indikatorId}-${ind.targetId}`}
                                             className="w-full border rounded px-2 py-1 text-sm bg-white"
                                             value={current}
-                                            onChange={(e) => handleJenisRealisasiChange(ind.indikatorId, ind.tahun, ind.targetId, e.target.value as JenisRealisasi)}
+                                            onChange={(e) => handleTipeRealisasiChange(ind.indikatorId, ind.tahun, ind.targetId, e.target.value as TipeRealisasi)}
                                         >
-                                            {JENIS_REALISASI_OPTIONS.map((option) => (
+                                            {TIPE_REALISASI_OPTIONS.map((option) => (
                                                 <option key={option.value} value={option.value}>{option.label}</option>
                                             ))}
                                         </select>
                                     </>
                                 );
                             })()}
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                            <div className="flex-1">
+                                <label className="uppercase text-xs font-bold text-gray-700 mb-1 block" htmlFor={`realisasi-${ind.indikatorId}-${ind.targetId}`}>
+                                    Realisasi:
+                                </label>
+                                <input
+                                    id={`realisasi-${ind.indikatorId}-${ind.targetId}`}
+                                    type="text"
+                                    className="w-full border rounded px-2 py-1 text-sm"
+                                    name={`realisasi[${ind.targetRealisasiId ?? ind.targetId}][${ind.tahun}]`}
+                                    value={convertToDisplayString(formData.find((f) => f.kodeIndikator === ind.indikatorId && f.tahun === ind.tahun && f.kodeTarget === ind.targetId)?.realisasi ?? null)}
+                                    onChange={(e) => handleChange(ind.indikatorId, ind.tahun, ind.targetId, e.target.value)}
+                                    placeholder="Masukkan nilai realisasi..."
+                                />
+                            </div>
+                            {normalizedBulan !== '1' &&
+                                (formData.find((f) => f.kodeIndikator === ind.indikatorId && f.tahun === ind.tahun && f.kodeTarget === ind.targetId)?.tipeRealisasi ?? DEFAULT_TIPE_REALISASI) === 'KUMULATIF' && (
+                                <div className="flex-1">
+                                    <label className="uppercase text-xs font-bold text-gray-700 mb-1 block" htmlFor={`realisasi-kumulatif-${ind.indikatorId}-${ind.targetId}`}>
+                                        Realisasi Kumulatif:
+                                    </label>
+                                    <input
+                                        id={`realisasi-kumulatif-${ind.indikatorId}-${ind.targetId}`}
+                                        type="text"
+                                        className="w-full border rounded px-2 py-1 text-sm bg-gray-200"
+                                        value={convertToDisplayString(ind.realisasi)}
+                                        readOnly
+                                        aria-label="Realisasi kumulatif"
+                                    />
+                                </div>
+                            )}
                         </div>
                         <div>
                             <p className="uppercase text-xs font-bold text-gray-700 mb-1">

@@ -19,7 +19,7 @@ const Table = () => {
     <>
       {!isLevel3 && (
         <>
-          {!isLevel2 && <SasaranOpdTable />}
+          {!isLevel2 && <SasaranOpdTable hideTitle={isLevel1} />}
           {!isLevel1 && (
             <div className="mt-6">
               <ProgramTable />

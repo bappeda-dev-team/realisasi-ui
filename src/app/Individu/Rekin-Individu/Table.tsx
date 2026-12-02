@@ -464,12 +464,13 @@ const Table = () => {
 
     return (
         <>
-            <div className="overflow-auto m-2 rounded-t-xl">
+            <div className="m-2 min-w-0 w-full rounded-t-xl">
                 <div className="flex justify-end mb-2 mr-2 mt-2">
                     <button type="button" onClick={handleOpenPrintPreview} className="rounded-lg border border-emerald-500 px-5 py-2 text-base font-medium text-emerald-700 hover:bg-emerald-50">
                         Cetak
                     </button>
                 </div>
+                <div className="overflow-auto">
                 <table id="print-area-rekin" className="w-full">
                     <thead>
                         <tr className={`text-xm ${headerColor}`}>
@@ -603,6 +604,7 @@ const Table = () => {
                         })}
                     </tbody>
                 </table>
+                </div>
             </div>
             {canEditRealisasi && (
                 <FormModal
