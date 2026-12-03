@@ -1,5 +1,3 @@
-export type TipeRealisasi = "KUMULATIF" | "NON_KUMULATIF";
-export type TipeRealisasiValue = TipeRealisasi | null;
 export type JenisRealisasi = "NAIK" | "TURUN";
 export type JenisRealisasiValue = JenisRealisasi | null;
 
@@ -98,7 +96,6 @@ export interface RealisasiTujuan {
   capaian: number;
   hasil_capaian: string;
   jenis_realisasi: string;
-  tipe_realisasi?: TipeRealisasiValue;
   created_by: string;
   last_modified_by: string;
   bukti_pendukung: string;
@@ -122,7 +119,6 @@ export interface TargetRealisasiCapaian {
   realisasiBulanan?: number | null;
   capaian: string;
   keteranganCapaian: string;
-  tipeRealisasi?: TipeRealisasiValue;
   jenisRealisasi?: JenisRealisasiValue;
   faktorPenunjang?: string | null;
   faktorPenghambat?: string | null;
@@ -157,7 +153,6 @@ export interface TujuanRequest {
   satuan: string;
   tahun: string;
   bulan: string;
-  tipeRealisasi: TipeRealisasi;
   jenisRealisasi: JenisRealisasiValue;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
@@ -817,7 +812,6 @@ export interface TujuanOpdPenetapanTarget {
   capaian: number | null;
   keterangan_capaian: string | null;
   jenis_realisasi?: JenisRealisasiValue;
-  tipe_realisasi?: TipeRealisasiValue;
   faktor_penunjang?: string | null;
   faktor_penghambat?: string | null;
   bukti_pendukung?: string | null;
@@ -1734,7 +1728,6 @@ export interface TujuanPemdaPenetapanTarget {
   realisasi_bulanan?: number | null;
   capaian: number;
   keterangan_capaian: string;
-  tipe_realisasi?: TipeRealisasiValue;
   jenis_realisasi?: JenisRealisasiValue;
   faktor_penunjang: string;
   faktor_penghambat: string;
