@@ -84,7 +84,6 @@ export default function Tujuan() {
                     capaian: tgt.capaian !== null && tgt.capaian !== undefined ? String(tgt.capaian) : "",
                     keteranganCapaian: tgt.keterangan_capaian,
                      jenisRealisasi: tgt.jenis_realisasi ?? null,
-                     tipeRealisasi: tgt.tipe_realisasi ?? null,
                     faktorPenunjang: tgt.faktor_penunjang,
                     faktorPenghambat: tgt.faktor_penghambat,
                     satuan: tgt.satuan,
