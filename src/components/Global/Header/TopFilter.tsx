@@ -259,9 +259,9 @@ export default function TopFilter({ user, disableOpdLock, forceOpdLock, hideOpd,
 
   // Lengkapi nama OPD setelah daftar OPD termuat (dipakai header & judul tabel).
   useEffect(() => {
-    if (!dinas || namaDinas) return;
+    if (!dinas) return;
     const opt = dinasOptions.find((o) => o.value === dinas);
-    if (opt) setNamaDinas(opt.label);
+    if (opt && namaDinas !== opt.label) setNamaDinas(opt.label);
   }, [dinas, namaDinas, dinasOptions, setNamaDinas]);
 
   // ----------------------------

@@ -67,6 +67,7 @@ export default function SasaranPage() {
   const [previewDoc, setPreviewDoc] = useState<jsPDF | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   const groupedSasaranOpd = useMemo<SasaranOpdPenetapanGrouped[]>(() => {
     const sasaranOpds = penetapanData?.sasaranOpds ?? [];
@@ -147,8 +148,6 @@ export default function SasaranPage() {
       </div>
     );
   }
-
-  const [syncError, setSyncError] = useState<string | null>(null);
 
   const handleSync = async () => {
     if (!kodeOpd || !selectedTahunValue || !bulanKey) return;
