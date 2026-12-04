@@ -70,6 +70,7 @@ export default function TujuanPage() {
   const [selectedTarget, setSelectedTarget] = useState<TargetInfo | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   const { user } = useUserContext();
   const canEdit = canEditOpdRealisasi(user);
@@ -174,8 +175,6 @@ export default function TujuanPage() {
       </div>
     );
   }
-
-  const [syncError, setSyncError] = useState<string | null>(null);
 
   const handleSync = async () => {
     if (!kodeOpd || !selectedTahunValue || !bulanKey) return;
