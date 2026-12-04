@@ -134,7 +134,9 @@ export default function TopFilter({ user, disableOpdLock, forceOpdLock, hideOpd,
 
   const userProfileOpd = user?.kode_opd ?? null;
   
-  const lockedToUserOpd = Boolean(user && isIndividuUser(user) && userProfileOpd);
+  const lockedToUserOpd = Boolean(
+    user && (isIndividuUser(user) || isAdminOpd) && userProfileOpd,
+  );
 
   const effectivelyCanEditOpd = opdLocked || lockedToUserOpd
     ? false

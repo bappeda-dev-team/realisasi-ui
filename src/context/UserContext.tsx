@@ -9,6 +9,7 @@ import {
   SESSION_EXPIRED_EVENT,
 } from "@/lib/session";
 import { isIndividuUser } from "@/lib/rbac";
+import { ROLES } from "@/constants/roles";
 import Cookies from "js-cookie";
 
 const OPD_SELECTED_COOKIE = "opdSelected";
@@ -111,7 +112,9 @@ export function UserProvider({
         setUser(user);
         if (user.kode_opd) {
           setOpdSelected(true);
-          setOpdLocked(isIndividuUser(user));
+          setOpdLocked(
+            isIndividuUser(user) || user.roles.includes(ROLES.ADMIN_OPD),
+          );
         }
         setError(null);
       } catch (_) {

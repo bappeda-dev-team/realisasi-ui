@@ -21,6 +21,8 @@ import OpdTable, { mapPenetapanToRenaksiRows } from "@/app/Opd/Renaksi/Table";
 import { getEffectiveUserLevel } from "@/lib/userLevelStyle";
 import { ROLES } from "@/constants/roles";
 import { canEditIndividuRenaksiRealisasi } from "@/lib/rbac";
+import { getSessionId } from "@/lib/session";
+import { TbRefresh } from "react-icons/tb";
 
 interface RenaksiRow {
   id: number;
@@ -44,6 +46,9 @@ const Table = () => {
   const [isFaktorPenunjangModalOpen, setIsFaktorPenunjangModalOpen] = useState(false);
   const [isFaktorPenghambatModalOpen, setIsFaktorPenghambatModalOpen] = useState(false);
   const [isSuccessToastOpen, setIsSuccessToastOpen] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   const { activatedDinas, activatedTahun, activatedBulan, namaDinas, activatedLevelRole, activatedNamaPegawai } = useFilterContext();
   const { user } = useUserContext();
@@ -374,6 +379,114 @@ const Table = () => {
     previewDoc.save(pdfFileName);
   };
 
+  const handleSync = async () => {
+    if (!isLevel1 || !kodeOpd || !yearLabel) return;
+
+    setIsSyncing(true);
+    setSyncError(null);
+
+    try {
+      const response = await fetch(
+        `/api/v1/realisasi/renaksi_opd/${encodeURIComponent(kodeOpd)}/tahun/${encodeURIComponent(yearLabel)}/sync/penetapan`,
+        {
+          method: "POST",
+          headers: {
+            "X-Session-Id": getSessionId() ?? "",
+          },
+        },
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(errorData?.message || errorData?.error || "Gagal melakukan sinkronisasi data renaksi OPD.");
+      }
+
+      await refetch();
+    } catch (error: any) {
+      console.error("Error during sync:", error);
+      setSyncError(error?.message || "Terjadi kesalahan saat sinkronisasi data.");
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  const renderActionButtons = () => (
+    <div className="flex justify-end gap-4 mb-2 mr-2 mt-2">
+      {isLevel1 && (
+        <ButtonSky
+          className="px-5 py-2 text-base font-medium"
+          onClick={() => setIsSyncModalOpen(true)}
+          disabled={isSyncing || loading || !kodeOpd || !yearLabel}
+        >
+          {isSyncing ? (
+            <div className="flex items-center gap-2">
+              <span className="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span>
+              <span>Syncing...</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <TbRefresh size={20} />
+              <span>Sinkronisasi Penetapan</span>
+            </div>
+          )}
+        </ButtonSky>
+      )}
+      <button type="button" onClick={handleOpenPrintPreview} className="rounded-lg border border-emerald-500 px-5 py-2 text-base font-medium text-emerald-700 hover:bg-emerald-50">
+        Cetak
+      </button>
+    </div>
+  );
+
+  const renderSyncModals = () => (
+    <>
+      {isSyncModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="fixed inset-0 bg-black/40" onClick={() => setIsSyncModalOpen(false)}></div>
+          <div className="relative z-10 w-full max-w-sm rounded-lg bg-white p-6 shadow-lg text-center">
+            <h2 className="text-xl font-semibold mb-2">Konfirmasi Sinkronisasi</h2>
+            <p className="text-gray-600 mb-6">Apakah Anda ingin melakukan sinkronisasi penetapan?</p>
+            <div className="flex justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setIsSyncModalOpen(false)}
+                className="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+              >
+                Tidak
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSyncModalOpen(false);
+                  handleSync();
+                }}
+                className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                Ya
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {syncError && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="fixed inset-0 bg-black/40" onClick={() => setSyncError(null)}></div>
+          <div className="relative z-10 w-full max-w-sm rounded-lg bg-white p-6 shadow-lg text-center">
+            <h2 className="text-xl font-semibold mb-2">Gagal Sinkronisasi</h2>
+            <p className="text-gray-600 mb-6">{syncError}</p>
+            <button
+              type="button"
+              onClick={() => setSyncError(null)}
+              className="rounded-lg bg-red-600 px-5 py-2 text-sm font-medium text-white hover:bg-red-700 w-full"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
   const infoMessage = !user || (!isLevel1 && !user?.nip && !canBypassNip)
     ? "Silakan login terlebih dahulu untuk melihat data renaksi individu."
     : !kodeOpd || (canBypassNip && !activatedDinas)
@@ -395,6 +508,8 @@ const Table = () => {
   if (loading) {
     return (
       <>
+        {renderActionButtons()}
+        {renderSyncModals()}
         <div className="rounded border border-emerald-200 px-4 py-6 text-center">
           <LoadingBeat loading={true} />
           <p className="text-sm text-gray-600 mt-2">
@@ -408,6 +523,8 @@ const Table = () => {
   if (error) {
     return (
       <>
+        {renderActionButtons()}
+        {renderSyncModals()}
         <div className="rounded border border-red-300 px-4 py-6 text-center text-sm text-red-700">
           Gagal memuat data renaksi: {error}
         </div>
@@ -418,6 +535,8 @@ const Table = () => {
   if (!(isLevel1 ? opdRows.length : rows.length)) {
     return (
       <>
+        {renderActionButtons()}
+        {renderSyncModals()}
         <div className="rounded border border-red-200 px-4 py-6 text-center text-sm text-gray-600">
           {isLevel1 ? "Data renaksi OPD belum tersedia atau belum dikunci." : "Data renaksi individu belum dikunci."}
         </div>
@@ -428,11 +547,7 @@ const Table = () => {
   return (
     <>
       <div className="m-2 rounded-t-xl">
-        <div className="flex justify-end mb-2 mr-2 mt-2">
-          <button type="button" onClick={handleOpenPrintPreview} className="rounded-lg border border-emerald-500 px-5 py-2 text-base font-medium text-emerald-700 hover:bg-emerald-50">
-            Cetak
-          </button>
-        </div>
+        {renderActionButtons()}
         <div className="overflow-auto">
           {isLevel1 ? (
             <OpdTable
@@ -680,6 +795,8 @@ const Table = () => {
           </div>
         </div>
       )}
+
+      {renderSyncModals()}
       <ToastSuccess
         isOpen={isSuccessToastOpen}
         onClose={() => setIsSuccessToastOpen(false)}
