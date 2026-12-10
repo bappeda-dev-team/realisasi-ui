@@ -78,8 +78,6 @@ jobs:
             --build-arg NEXT_PUBLIC_AUTH_URL \
             --build-arg NEXT_PUBLIC_CLIENT_NAME \
             --build-arg NEXT_PUBLIC_LOGO_URL \
-            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
-            --label "org.opencontainers.image.revision=$VERSION" \
             --tag "$REGISTRY/$IMAGE_NAME:$TENANT-$VERSION" \
             --tag "$REGISTRY/$IMAGE_NAME:$TENANT"
 
