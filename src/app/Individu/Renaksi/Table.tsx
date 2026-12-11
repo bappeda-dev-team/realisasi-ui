@@ -57,6 +57,7 @@ const Table = () => {
   const isOpdScopedView = canBypassNip && Boolean(activatedDinas);
 
   const effectiveLevel = getEffectiveUserLevel(user, activatedLevelRole);
+  const levelPegawai = (activatedLevelRole || effectiveLevel || "").toLowerCase();
   const isLevel1 = effectiveLevel === ROLES.LEVEL_1;
   const canEditRealisasi = !isLevel1 && canEditIndividuRenaksiRealisasi(user, activatedLevelRole) && !isOpdScopedView;
   const dataLabel = isLevel1 ? "OPD" : "Individu";
@@ -111,7 +112,7 @@ const Table = () => {
       }
 
       if (safeNip) {
-          apiUrl = `/api/v1/realisasi/renaksi_individu/nip/${encodeURIComponent(safeNip)}/kodeOpd/${encodeURIComponent(kodeOpd)}/tahun/${encodeURIComponent(yearLabel)}/penetapan?bulan=${encodeURIComponent(monthKey)}`;
+           apiUrl = `/api/v1/realisasi/renaksi_individu/nip/${encodeURIComponent(safeNip)}/kodeOpd/${encodeURIComponent(kodeOpd)}/tahun/${encodeURIComponent(yearLabel)}/levelPegawai/${encodeURIComponent(levelPegawai)}/penetapan/renaksi_individu?bulan=${encodeURIComponent(monthKey)}`;
       }
     }
   }

@@ -9,6 +9,7 @@ import { useUserContext } from "@/context/UserContext";
 import { useSubmitData } from "@/hooks/useSubmitData";
 import { getMonthKey, getMonthName } from "@/lib/months";
 import { getSessionId, notifySessionExpired } from "@/lib/session";
+import { isPdfFile, PDF_UPLOAD_ERROR } from "@/lib/file-validation";
 
 type FormRealisasiRenjaTargetIndividuProgramProps = FormProps<RenjaTarget[], RenjaTarget[]>;
 
@@ -84,6 +85,12 @@ const FormRealisasiRenjaTargetIndividuProgram: React.FC<FormRealisasiRenjaTarget
   const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>, targetId: string, tahun: string) => {
     if (!e.target.files || e.target.files.length === 0) return;
     const file = e.target.files[0];
+
+    if (!isPdfFile(file)) {
+      alert(PDF_UPLOAD_ERROR);
+      e.target.value = "";
+      return;
+    }
     
     try {
         const sessionId = getSessionId();
@@ -145,6 +152,11 @@ const FormRealisasiRenjaTargetIndividuProgram: React.FC<FormRealisasiRenjaTarget
     const item = formData[0];
     if (!item) {
       setValidationError("Data target tidak ditemukan.");
+      return;
+    }
+
+    if (!item.buktiPendukung) {
+      alert(PDF_UPLOAD_ERROR);
       return;
     }
 
@@ -234,7 +246,7 @@ const FormRealisasiRenjaTargetIndividuProgram: React.FC<FormRealisasiRenjaTarget
                 {target.satuan}
               </p>
               <label className="uppercase text-xs font-bold text-gray-700 mb-2 mt-2" htmlFor={`fileUpload-${target.targetId}`}>
-                Upload Bukti Pendukung:
+                Upload Bukti Pendukung (harus dalam bentuk PDF):
               </label>
               <div className="flex items-center gap-2 mb-2 px-2 py-1 w-full border rounded bg-white">
                 <label className="cursor-pointer shrink-0">
@@ -243,6 +255,7 @@ const FormRealisasiRenjaTargetIndividuProgram: React.FC<FormRealisasiRenjaTarget
                   </span>
                   <input
                     type="file"
+                    accept="application/pdf,.pdf"
                     className="hidden"
                     id={`fileUpload-${target.targetId}`}
                     onChange={(e) => handleUploadFile(e, target.targetId, target.tahun)}

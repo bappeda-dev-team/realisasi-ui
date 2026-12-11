@@ -95,6 +95,7 @@ const KegiatanSubKegiatanTable = () => {
     const canEditRealisasi = canEditIndividuRenjaRealisasi(user, activatedLevelRole) && !isOpdScopedView;
 
     const effectiveLevel = getEffectiveUserLevel(user, activatedLevelRole);
+    const levelPegawai = (activatedLevelRole || effectiveLevel || "").toLowerCase();
     const headerColor = getHeaderColor(effectiveLevel);
     const headerFillColor = getHeaderFillColor(effectiveLevel);
 
@@ -109,8 +110,8 @@ const KegiatanSubKegiatanTable = () => {
 
     if (effectiveKodeOpd && activatedTahun && bulanKey && effectiveNip) {
         const safeNip = effectiveNip.replace(/-$/, "");
-        kegiatanApiUrl = `/api/v1/realisasi/renja_individu/kegiatan/kodeOpd/${encodeURIComponent(effectiveKodeOpd)}/nip/${encodeURIComponent(safeNip)}/tahun/${encodeURIComponent(activatedTahun)}/penetapan?bulan=${encodeURIComponent(bulanKey)}`;
-        subKegiatanApiUrl = `/api/v1/realisasi/renja_individu/subkegiatan/kodeOpd/${encodeURIComponent(effectiveKodeOpd)}/nip/${encodeURIComponent(safeNip)}/tahun/${encodeURIComponent(activatedTahun)}/penetapan?bulan=${encodeURIComponent(bulanKey)}`;
+        kegiatanApiUrl = `/api/v1/realisasi/renja_individu/kegiatan/kodeOpd/${encodeURIComponent(effectiveKodeOpd)}/nip/${encodeURIComponent(safeNip)}/tahun/${encodeURIComponent(activatedTahun)}/levelPegawai/${encodeURIComponent(levelPegawai)}/penetapan?bulan=${encodeURIComponent(bulanKey)}`;
+        subKegiatanApiUrl = `/api/v1/realisasi/renja_individu/subkegiatan/kodeOpd/${encodeURIComponent(effectiveKodeOpd)}/nip/${encodeURIComponent(safeNip)}/tahun/${encodeURIComponent(activatedTahun)}/levelPegawai/${encodeURIComponent(levelPegawai)}/penetapan?bulan=${encodeURIComponent(bulanKey)}`;
     }
 
     const { data: kegiatanData, loading: kegiatanLoading, error: kegiatanError, refetch: refetchKegiatan } = useFetchData<any>({
@@ -605,7 +606,7 @@ const KegiatanSubKegiatanTable = () => {
         setIsSyncing(true);
         try {
             const sessionId = getSessionId();
-            const response = await fetch(`/api/v1/realisasi/renja_individu/nip/${encodeURIComponent(nipToSync)}/kodeOpd/${encodeURIComponent(effectiveKodeOpd)}/tahun/${encodeURIComponent(activatedTahun)}/sync/penetapan?bulan=${encodeURIComponent(bulanKey)}`, {
+            const response = await fetch(`/api/v1/realisasi/renja_individu/nip/${encodeURIComponent(nipToSync)}/kodeOpd/${encodeURIComponent(effectiveKodeOpd)}/tahun/${encodeURIComponent(activatedTahun)}/levelPegawai/${encodeURIComponent(levelPegawai)}/sync/penetapan?bulan=${encodeURIComponent(bulanKey)}`, {
                 method: "POST",
                 headers: {
                     "X-Session-Id": sessionId ?? "",

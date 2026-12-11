@@ -560,6 +560,7 @@ export interface RekinIndividuPenetapanResponse {
   kode_opd: string;
   tahun_aktif: number;
   bulan: number;
+  level_pegawai?: string;
   rekins: RekinPenetapanItem[];
 }
 
@@ -1410,15 +1411,18 @@ export interface RenjaSubKegiatanIndividuResponse {
   indikator: string;
   kodeTarget: string;
   kodePagu: string;
-  pagu: number;
+  targetPagu?: number;
+  pagu?: number;
   targetRealisasi: number;
   realisasiTarget: number;
   realisasiPagu: number;
   jenisRealisasi: string;
-  capaian: number;
-  keteranganCapaian: string;
-  capaianPagu: number;
-  keteranganCapaianPagu: string;
+  capaianTarget?: number;
+  keteranganCapaianTarget?: string;
+  capaian?: number;
+  keteranganCapaian?: string;
+  capaianPagu?: number;
+  keteranganCapaianPagu?: string;
   faktorPenunjang: string;
   faktorPenghambat: string;
   createdBy: string;
@@ -1444,10 +1448,13 @@ export interface RenjaProgramIndividuResponse {
   kodePagu: string;
   pagu: number;
   target: number;
-  realisasi: number;
+  realisasiTarget: number;
+  realisasi?: number;
   jenisRealisasi: string;
-  capaian: number;
-  keteranganCapaian: string;
+  capaianTarget: number;
+  keteranganCapaianTarget: string;
+  capaian?: number;
+  keteranganCapaian?: string;
   faktorPenunjang: string;
   faktorPenghambat: string;
   createdBy: string;
@@ -1473,12 +1480,12 @@ export interface RenjaKegiatanIndividuResponse {
   kodePagu: string;
   pagu: number;
   target: number;
-  realisasiTarget?: number;
+  realisasiTarget: number;
   realisasi?: number;
   jenisRealisasi: string;
-  capaianTarget?: number;
+  capaianTarget: number;
   capaian?: number;
-  keteranganCapaianTarget?: string;
+  keteranganCapaianTarget: string;
   keteranganCapaian?: string;
   faktorPenunjang?: string;
   faktorPenghambat?: string;
@@ -1545,6 +1552,7 @@ export interface RenjaIndividuPenetapanResponse {
   kode_opd: string;
   tahun_aktif: number;
   bulan: number;
+  level_pegawai?: string;
   renjas: RenjaIndividuPenetapanItem[];
 }
 
