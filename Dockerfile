@@ -1,88 +1,79 @@
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 
-# Step 1. Rebuild the source code only when needed
+# ==========================================
+# BUILD
+# ==========================================
 FROM base AS builder
 
 WORKDIR /app
 
-# Install dependencies based on the preferred package manager
 COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* ./
-# Omit --production flag for TypeScript devDependencies
+
 RUN \
   if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
   elif [ -f package-lock.json ]; then npm ci; \
-  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i; \
-  # Allow install without lockfile, so example works even without Node.js installed locally
-  else echo "Warning: Lockfile not found. It is recommended to commit lockfiles to version control." && yarn install; \
+  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm install --frozen-lockfile; \
+  else echo "Lockfile not found" && exit 1; \
   fi
 
 COPY src ./src
 COPY public ./public
 COPY next.config.ts .
 COPY tsconfig.json .
-COPY postcss.config.mjs ./
+COPY postcss.config.mjs .
 
-# Environment variables must be present at build time
-# https://github.com/vercel/next.js/discussions/14030
+# ==========================================
+# BUILD TIME ENVIRONMENT VARIABLES
+# ==========================================
+ARG NEXT_PUBLIC_API_ACCESS_TOKEN
+ARG NEXT_PUBLIC_API_KEPEGAWAIAN
 ARG NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-
 ARG NEXT_PUBLIC_APP_NAME
-ENV NEXT_PUBLIC_APP_NAME=$NEXT_PUBLIC_APP_NAME
-
+ARG NEXT_PUBLIC_AUTH_URL
 ARG NEXT_PUBLIC_CLIENT_NAME
-ENV NEXT_PUBLIC_CLIENT_NAME=$NEXT_PUBLIC_CLIENT_NAME
-
 ARG NEXT_PUBLIC_LOGO_URL
-ENV NEXT_PUBLIC_LOGO_URL=$NEXT_PUBLIC_LOGO_URL
 
-# Next.js collects completely anonymous telemetry data about general usage. Learn more here: https://nextjs.org/telemetry
-# Uncomment the following line to disable telemetry at build time
-# ENV NEXT_TELEMETRY_DISABLED 1
+ENV NEXT_PUBLIC_API_ACCESS_TOKEN=${NEXT_PUBLIC_API_ACCESS_TOKEN} \
+    NEXT_PUBLIC_API_KEPEGAWAIAN=${NEXT_PUBLIC_API_KEPEGAWAIAN} \
+    NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
+    NEXT_PUBLIC_APP_NAME=${NEXT_PUBLIC_APP_NAME} \
+    NEXT_PUBLIC_AUTH_URL=${NEXT_PUBLIC_AUTH_URL} \
+    NEXT_PUBLIC_CLIENT_NAME=${NEXT_PUBLIC_CLIENT_NAME} \
+    NEXT_PUBLIC_LOGO_URL=${NEXT_PUBLIC_LOGO_URL}
 
-# Build Next.js based on the preferred package manager
+ENV NEXT_TELEMETRY_DISABLED=1
+
 RUN \
   if [ -f yarn.lock ]; then yarn build; \
   elif [ -f package-lock.json ]; then npm run build; \
   elif [ -f pnpm-lock.yaml ]; then pnpm build; \
-  else npm run build; \
+  else exit 1; \
   fi
 
-# Note: It is not necessary to add an intermediate step that does a full copy of `node_modules` here
-
-# Step 2. Production image, copy all the files and run next
+# ==========================================
+# PRODUCTION
+# ==========================================
 FROM base AS runner
 
 WORKDIR /app
 
-# Don't run production as root
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
-USER nextjs
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=8080 \
+    HOSTNAME=0.0.0.0
 
-COPY --from=builder /app/public ./public
+RUN addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs
 
-# Automatically leverage output traces to reduce image size
-# https://nextjs.org/docs/advanced-features/output-file-tracing
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Environment variables must be redefined at run time
-ARG NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+RUN mkdir -p .next/cache && \
+    chown -R nextjs:nodejs .next
 
-ARG NEXT_PUBLIC_APP_NAME
-ENV NEXT_PUBLIC_APP_NAME=$NEXT_PUBLIC_APP_NAME
+USER nextjs
 
-ARG NEXT_PUBLIC_CLIENT_NAME
-ENV NEXT_PUBLIC_CLIENT_NAME=$NEXT_PUBLIC_CLIENT_NAME
-
-ARG NEXT_PUBLIC_LOGO_URL
-ENV NEXT_PUBLIC_LOGO_URL=$NEXT_PUBLIC_LOGO_URL
-
-# Uncomment the following line to disable telemetry at run time
-ENV NEXT_TELEMETRY_DISABLED=1
-
-# Note: Don't expose ports here, Compose will handle that for us
+EXPOSE 8080
 
 CMD ["node", "server.js"]

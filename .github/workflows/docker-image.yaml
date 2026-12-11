@@ -1,0 +1,116 @@
+name: Realisasi UI CI
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: bappeda-dev-team/realisasi-ui
+  VERSION: ${{ github.sha }}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        tenant:
+          - mahulu
+
+    environment: ${{ matrix.tenant }}
+
+    concurrency:
+      group: realisasi-ui-build-${{ matrix.tenant }}
+      cancel-in-progress: true
+
+    env:
+      TENANT: ${{ matrix.tenant }}
+
+      NEXT_PUBLIC_API_ACCESS_TOKEN: ${{ vars.NEXT_PUBLIC_API_ACCESS_TOKEN }}
+      NEXT_PUBLIC_API_KEPEGAWAIAN: ${{ vars.NEXT_PUBLIC_API_KEPEGAWAIAN }}
+      NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+      NEXT_PUBLIC_APP_NAME: ${{ vars.NEXT_PUBLIC_APP_NAME }}
+      NEXT_PUBLIC_AUTH_URL: ${{ vars.NEXT_PUBLIC_AUTH_URL }}
+      NEXT_PUBLIC_CLIENT_NAME: ${{ vars.NEXT_PUBLIC_CLIENT_NAME }}
+      NEXT_PUBLIC_LOGO_URL: ${{ vars.NEXT_PUBLIC_LOGO_URL }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate environment variables
+        run: |
+          : "${NEXT_PUBLIC_API_ACCESS_TOKEN:?Missing NEXT_PUBLIC_API_ACCESS_TOKEN}"
+          : "${NEXT_PUBLIC_API_KEPEGAWAIAN:?Missing NEXT_PUBLIC_API_KEPEGAWAIAN}"
+          : "${NEXT_PUBLIC_API_URL:?Missing NEXT_PUBLIC_API_URL}"
+          : "${NEXT_PUBLIC_APP_NAME:?Missing NEXT_PUBLIC_APP_NAME}"
+          : "${NEXT_PUBLIC_AUTH_URL:?Missing NEXT_PUBLIC_AUTH_URL}"
+          : "${NEXT_PUBLIC_CLIENT_NAME:?Missing NEXT_PUBLIC_CLIENT_NAME}"
+          : "${NEXT_PUBLIC_LOGO_URL:?Missing NEXT_PUBLIC_LOGO_URL}"
+
+      - name: Log into container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the Docker image
+        run: |
+          docker build . \
+            --file Dockerfile \
+            --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
+            --build-arg NEXT_PUBLIC_API_ACCESS_TOKEN \
+            --build-arg NEXT_PUBLIC_API_KEPEGAWAIAN \
+            --build-arg NEXT_PUBLIC_API_URL \
+            --build-arg NEXT_PUBLIC_APP_NAME \
+            --build-arg NEXT_PUBLIC_AUTH_URL \
+            --build-arg NEXT_PUBLIC_CLIENT_NAME \
+            --build-arg NEXT_PUBLIC_LOGO_URL \
+            --tag "$REGISTRY/$IMAGE_NAME:$TENANT-$VERSION" \
+            --tag "$REGISTRY/$IMAGE_NAME:$TENANT"
+
+      - name: Publish container image
+        run: |
+          docker push "$REGISTRY/$IMAGE_NAME:$TENANT-$VERSION"
+          docker push "$REGISTRY/$IMAGE_NAME:$TENANT"
+
+      - name: Notify Discord
+        if: always()
+        continue-on-error: true
+        env:
+          STATUS: ${{ job.status }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "Discord webhook not configured"
+            exit 0
+          fi
+
+          if [ "$STATUS" = "success" ]; then
+            MSG="✅ Realisasi UI - $TENANT
+          Image: $REGISTRY/$IMAGE_NAME:$TENANT-$VERSION"
+          else
+            MSG="❌ Realisasi UI - $TENANT
+          Status: $STATUS
+          Commit: $VERSION"
+          fi
+
+          jq -n --arg content "$MSG" '{content: $content}' |
+            curl --fail-with-body \
+              --max-time 30 \
+              -H "Content-Type: application/json" \
+              -X POST \
+              --data-binary @- \
+              "$DISCORD_WEBHOOK_URL"
