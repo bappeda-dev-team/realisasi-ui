@@ -24,17 +24,18 @@ export default function TableLaporanRekinIndividu({
     if (laporanType && activatedTahun && kodeOpd) {
         const tahun = activatedTahun;
         const jenisLaporan = laporanType.toUpperCase();
+        const levelPegawai = (activatedLevelRole || user?.roles.find((role) => role.startsWith("level_")) || "").toLowerCase();
 
         let url = "";
 
         if (isAdmin) {
             if (activatedLevelRole && activatedNamaPegawai) {
                 const safeNip = activatedNamaPegawai.replace(/-$/, "");
-                url = `/api/v1/realisasi/rekin/laporan/kodeOpd/${kodeOpd}/tahun/${tahun}/jenisLaporan/${jenisLaporan}/levelRole/${activatedLevelRole}/nip/${safeNip}`;
+                url = `/api/v1/realisasi/rekin/laporan/kodeOpd/${kodeOpd}/tahun/${tahun}/levelPegawai/${encodeURIComponent(levelPegawai)}/jenisLaporan/${jenisLaporan}/levelRole/${activatedLevelRole}/nip/${safeNip}`;
             }
         } else if (nip) {
             const safeNip = nip.replace(/-$/, "");
-            url = `/api/v1/realisasi/rekin/laporan/nip/${safeNip}/kodeOpd/${kodeOpd}/tahun/${tahun}/jenisLaporan/${jenisLaporan}`;
+            url = `/api/v1/realisasi/rekin/laporan/nip/${safeNip}/kodeOpd/${kodeOpd}/tahun/${tahun}/levelPegawai/${encodeURIComponent(levelPegawai)}/jenisLaporan/${jenisLaporan}`;
         }
 
         if (url) {

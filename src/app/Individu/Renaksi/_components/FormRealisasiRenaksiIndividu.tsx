@@ -8,6 +8,7 @@ import { useFilterContext } from "@/context/FilterContext";
 import { useSubmitData } from "@/hooks/useSubmitData";
 import { getMonthKey, getMonthName } from "@/lib/months";
 import { getSessionId, notifySessionExpired } from "@/lib/session";
+import { isPdfFile, PDF_UPLOAD_ERROR } from "@/lib/file-validation";
 
 type FormRealisasiRenaksiIndividuProps = FormProps<RenaksiTarget[], RenaksiTarget[]>;
 
@@ -74,6 +75,12 @@ const FormRealisasiRenaksiIndividu: React.FC<FormRealisasiRenaksiIndividuProps> 
         if (!e.target.files || e.target.files.length === 0) return;
         const file = e.target.files[0];
 
+        if (!isPdfFile(file)) {
+            alert(PDF_UPLOAD_ERROR);
+            e.target.value = "";
+            return;
+        }
+
         try {
             const sessionId = getSessionId();
             if (!sessionId) {
@@ -127,6 +134,11 @@ const FormRealisasiRenaksiIndividu: React.FC<FormRealisasiRenaksiIndividuProps> 
 
         if (invalidRealisasiTargets.length > 0) {
             setValidationError("Realisasi harus diisi dengan angka lebih dari 0 untuk semua target sebelum menyimpan.");
+            return;
+        }
+
+        if (formData.some((item) => !item.buktiPendukung)) {
+            alert(PDF_UPLOAD_ERROR);
             return;
         }
 
@@ -223,7 +235,7 @@ const FormRealisasiRenaksiIndividu: React.FC<FormRealisasiRenaksiIndividuProps> 
                                 {target.satuan}
                             </p>
                             <label className="uppercase text-xs font-bold text-gray-700 mb-2 mt-2" htmlFor={`fileUpload-${target.targetId}`}>
-                                Upload Bukti Pendukung:
+                                Upload Bukti Pendukung (harus dalam bentuk PDF):
                             </label>
                             <div className="flex items-center gap-2 mb-2 px-2 py-1 w-full border rounded bg-white">
                                 <label className="cursor-pointer shrink-0">
@@ -232,6 +244,7 @@ const FormRealisasiRenaksiIndividu: React.FC<FormRealisasiRenaksiIndividuProps> 
                                     </span>
                                     <input
                                         type="file"
+                                        accept="application/pdf,.pdf"
                                         className="hidden"
                                         id={`fileUpload-${target.targetId}`}
                                         onChange={(e) => handleUploadFile(e, target.targetId, target.tahun)}

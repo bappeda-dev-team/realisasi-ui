@@ -61,6 +61,7 @@ const ProgramTable = () => {
     const canEditRealisasi = canEditIndividuRenjaRealisasi(user, activatedLevelRole) && !isOpdScopedView;
 
     const effectiveLevel = getEffectiveUserLevel(user, activatedLevelRole);
+    const levelPegawai = (activatedLevelRole || effectiveLevel || "").toLowerCase();
     const headerColor = getHeaderColor(effectiveLevel);
     const headerFillColor = getHeaderFillColor(effectiveLevel);
 
@@ -74,7 +75,7 @@ const ProgramTable = () => {
     let apiUrl = null;
     if (kodeOpd && activatedTahun && bulanKey && effectiveNip) {
         const safeNip = effectiveNip.replace(/-$/, "");
-        apiUrl = `/api/v1/realisasi/renja_individu/program/kodeOpd/${encodeURIComponent(kodeOpd)}/nip/${encodeURIComponent(safeNip)}/tahun/${encodeURIComponent(activatedTahun)}/penetapan?bulan=${encodeURIComponent(bulanKey)}`;
+        apiUrl = `/api/v1/realisasi/renja_individu/program/kodeOpd/${encodeURIComponent(kodeOpd)}/nip/${encodeURIComponent(safeNip)}/tahun/${encodeURIComponent(activatedTahun)}/levelPegawai/${encodeURIComponent(levelPegawai)}/penetapan?bulan=${encodeURIComponent(bulanKey)}`;
     }
 
     const { data, loading, error, refetch } = useFetchData<any>({
@@ -333,7 +334,7 @@ const ProgramTable = () => {
         setIsSyncing(true);
         try {
             const sessionId = getSessionId();
-            const response = await fetch(`/api/v1/realisasi/renja_individu/nip/${encodeURIComponent(nipToSync)}/kodeOpd/${encodeURIComponent(kodeOpd)}/tahun/${encodeURIComponent(activatedTahun)}/sync/penetapan?bulan=${encodeURIComponent(bulanKey)}`, {
+            const response = await fetch(`/api/v1/realisasi/renja_individu/nip/${encodeURIComponent(nipToSync)}/kodeOpd/${encodeURIComponent(kodeOpd)}/tahun/${encodeURIComponent(activatedTahun)}/levelPegawai/${encodeURIComponent(levelPegawai)}/sync/penetapan?bulan=${encodeURIComponent(bulanKey)}`, {
                 method: "POST",
                 headers: {
                     "X-Session-Id": sessionId ?? "",

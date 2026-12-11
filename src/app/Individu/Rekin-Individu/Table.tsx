@@ -85,7 +85,10 @@ const Table = () => {
         const effectiveNip = isAdmin ? activatedNamaPegawai : nip;
         if (effectiveNip) {
             const safeNip = effectiveNip.replace(/-$/, "");
-            apiUrl = `/api/v1/realisasi/rekin/nip/${encodeURIComponent(safeNip)}/kodeOpd/${encodeURIComponent(kodeOpd)}/tahun/${encodeURIComponent(yearLabel)}/penetapan?bulan=${encodeURIComponent(monthKey)}`;
+            const levelPegawai = (activatedLevelRole || effectiveLevel || "").toLowerCase();
+            if (levelPegawai) {
+                apiUrl = `/api/v1/realisasi/rekin/nip/${encodeURIComponent(safeNip)}/kodeOpd/${encodeURIComponent(kodeOpd)}/tahun/${encodeURIComponent(yearLabel)}/levelPegawai/${encodeURIComponent(levelPegawai)}/penetapan?bulan=${encodeURIComponent(monthKey)}`;
+            }
         }
     }
 
