@@ -8,6 +8,7 @@ import { useFilterContext } from "@/context/FilterContext";
 import { useUserContext } from "@/context/UserContext";
 import { useSubmitData } from "@/hooks/useSubmitData";
 import { getMonthKey, getMonthName } from "@/lib/months";
+import { getEffectiveUserLevel } from "@/lib/userLevelStyle";
 
 type FormRealisasiRenjaPaguIndividuSubKegiatanProps = FormProps<RenjaTarget[], RenjaTarget[]>;
 
@@ -24,14 +25,15 @@ interface SubkegiatanPaguRealisasiRequest {
     tahun: string;
     bulan: string;
     nip: string;
+    levelPegawai: string;
     kodeSubKegiatan: string;
     kodeIndikator: string;
     kodeTarget: string;
     kodePagu: string;
-    target_realisasi: number;
+    target_realisasi: number | null;
     pagu: number;
-    realisasi_target: number;
-    realisasi_pagu: number;
+    realisasi_target: number | null;
+    realisasi_pagu: number | null;
     jenisRealisasi: null;
 }
 
@@ -41,7 +43,7 @@ const FormRealisasiRenjaPaguIndividuSubKegiatan: React.FC<FormRealisasiRenjaPagu
     const pendingSelection = useRef<{ input: HTMLInputElement; position: number } | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
-    const { tahun: selectedTahun, activatedBulan, activatedDinas } = useFilterContext();
+    const { tahun: selectedTahun, activatedBulan, activatedDinas, activatedLevelRole } = useFilterContext();
     const { user } = useUserContext();
     const monthKey = getMonthKey(activatedBulan);
     const monthLabel = getMonthName(activatedBulan);
@@ -50,6 +52,7 @@ const FormRealisasiRenjaPaguIndividuSubKegiatan: React.FC<FormRealisasiRenjaPagu
     // Determine kodeOpd: prefer activatedDinas if admin-scoped, fall back to user's kode_opd
     const effectiveKodeOpd =
         activatedDinas ?? user?.kode_opd ?? "";
+    const levelPegawai = activatedLevelRole || getEffectiveUserLevel(user, activatedLevelRole) || "";
 
     const submitUrl = '/api/v1/realisasi/renja_individu/subkegiatan';
 
@@ -64,7 +67,7 @@ const FormRealisasiRenjaPaguIndividuSubKegiatan: React.FC<FormRealisasiRenjaPagu
 
         setInputValues(Object.fromEntries(requestValues.map((item) => [
             getRealisasiInputKey(item.targetId, selectedTahun ?? item.tahun),
-            item.realisasiPagu == null ? '' : item.realisasiPagu.toLocaleString('id-ID', {
+             item.realisasiPagu == null ? '' : item.realisasiPagu.toLocaleString('id-ID', {
                 maximumFractionDigits: 2,
             }),
         ])));
@@ -94,7 +97,7 @@ const FormRealisasiRenjaPaguIndividuSubKegiatan: React.FC<FormRealisasiRenjaPagu
             return;
         }
 
-        const formattedValue = formatRealisasiInput(rawValue);
+        const formattedValue = rawValue === '' ? '0' : formatRealisasiInput(rawValue);
         const charactersBeforeCursor = value.slice(0, input.selectionStart ?? value.length).replace(/\./g, '').length;
         let position = 0;
         let characters = 0;
@@ -109,7 +112,7 @@ const FormRealisasiRenjaPaguIndividuSubKegiatan: React.FC<FormRealisasiRenjaPagu
         setFormData((previous) =>
             previous.map((item) =>
                 item.targetId === targetId && item.tahun === tahun
-                    ? { ...item, realisasiPagu: !Number.isFinite(parsedValue) || rawValue === '' ? null : parsedValue }
+                     ? { ...item, realisasiPagu: !Number.isFinite(parsedValue) || rawValue === '' ? 0 : parsedValue }
                     : item
             )
         );
@@ -141,14 +144,15 @@ const FormRealisasiRenjaPaguIndividuSubKegiatan: React.FC<FormRealisasiRenjaPagu
             tahun: item.tahun,
             bulan: monthKey,
             nip: item.nip,
-            kodeSubKegiatan: item.kodePk ?? item.kodeRenja,
+            levelPegawai: levelPegawai.trim().toLowerCase(),
+            kodeSubKegiatan: item.kodeRenja,
             kodeIndikator: item.idIndikator,
             kodeTarget: item.targetId,
             kodePagu: item.kodePagu ?? "",
-            target_realisasi: parseFloat(item.target) || 0,
+            target_realisasi: item.target.trim() === '' ? null : parseFloat(item.target),
             pagu: item.pagu ?? 0,
-            realisasi_target: item.realisasi,
-            realisasi_pagu: item.realisasiPagu ?? 0,
+             realisasi_target: item.realisasi ?? 0,
+             realisasi_pagu: item.realisasiPagu ?? 0,
             jenisRealisasi: null,
         };
 
@@ -220,7 +224,10 @@ const FormRealisasiRenjaPaguIndividuSubKegiatan: React.FC<FormRealisasiRenjaPagu
                                 inputMode="decimal"
                                 className="w-full border rounded px-2 py-1 text-sm mb-1"
                                 name={`realisasi[${target.targetId}][${target.tahun}]`}
-                                value={inputValues[getRealisasiInputKey(target.targetId, target.tahun)] ?? ''}
+                value={inputValues[getRealisasiInputKey(target.targetId, target.tahun)] ?? ''}
+                onFocus={(event) => {
+                    if (event.currentTarget.value === '0') event.currentTarget.select();
+                }}
                                 onChange={(event) =>
                                     handleChange(target.targetId, target.tahun, event.currentTarget)
                                 }

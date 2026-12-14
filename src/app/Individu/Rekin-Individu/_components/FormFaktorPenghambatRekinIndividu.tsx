@@ -13,6 +13,7 @@ interface FormFaktorPenghambatRekinIndividuProps {
     kodeTarget: string;
     tahun: string;
     bulan: string;
+    levelPegawai: string;
     nip: string;
     currentValue: string;
     onClose: () => void;
@@ -26,6 +27,7 @@ const FormFaktorPenghambatRekinIndividu: React.FC<FormFaktorPenghambatRekinIndiv
     kodeTarget,
     tahun,
     bulan,
+    levelPegawai,
     nip,
     currentValue,
     onClose,
@@ -60,6 +62,7 @@ const FormFaktorPenghambatRekinIndividu: React.FC<FormFaktorPenghambatRekinIndiv
                     kodeOpd,
                     nip,
                     tahun,
+                    levelPegawai,
                     bulan: normalizedBulan,
                     kodePkRekin: kodeRekin,
                     kodeIndikator,

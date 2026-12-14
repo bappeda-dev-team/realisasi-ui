@@ -100,6 +100,7 @@ export interface RealisasiTujuan {
   last_modified_by: string;
   bukti_pendukung: string;
   keterangan_bukti_pendukung: string;
+  keterangan?: string | null;
 }
 
 export type RealisasiTujuanResponse = RealisasiTujuan[];
@@ -127,6 +128,7 @@ export interface TargetRealisasiCapaian {
   bulan: string;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
+  keterangan?: string | null;
 }
 
 export interface TujuanPemdaRealisasiGroupedIndikator {
@@ -149,13 +151,14 @@ export interface TujuanRequest {
   kodeTujuanPemda: string;
   kodeIndikator: string;
   kodeTarget: string;
-  realisasi: number | '';
+  realisasi: number | null;
   satuan: string;
   tahun: string;
   bulan: string;
   jenisRealisasi: JenisRealisasiValue;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
+  keterangan?: string | null;
 }
 
 export interface SasaranRequest {
@@ -163,13 +166,14 @@ export interface SasaranRequest {
   kodeSasaranPemda: string;
   kodeIndikator: string;
   kodeTarget: string;
-  realisasi: number | '';
+  realisasi: number | null;
   satuan: string;
   tahun: string;
   bulan: string;
   jenisRealisasi: JenisRealisasiValue;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
+  keterangan?: string | null;
 }
 
 export interface Modal<T> {
@@ -225,6 +229,7 @@ export interface RealisasiSasaran {
   faktorPenghambat?: string | null;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
+  keterangan?: string | null;
 }
 
 export interface SasaranData {
@@ -330,12 +335,13 @@ export interface RenaksiTarget {
   renaksiId: string;
   renaksi: string;
   nip: string;
+  levelPegawai?: string;
   namaPegawai?: string;
   rekinId: string;
   rekin: string;
   targetId: string;
   target: number;
-  realisasi: number | undefined;
+  realisasi: number | null;
   satuan: string;
   bulan?: string | null;
   tahun: string;
@@ -354,6 +360,7 @@ export interface RenaksiTarget {
   paguAnggaran?: number;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
+  keterangan?: string | null;
 }
 
 export interface RenaksiRealisasiRequest {
@@ -365,7 +372,7 @@ export interface RenaksiRealisasiRequest {
   kodeIndikator: string;
   kodeTarget: string;
   target: number;
-  realisasi: number;
+  realisasi: number | null;
   jenisRealisasi: JenisRealisasiValue;
   paguAnggaran: number;
   tahun: string;
@@ -376,10 +383,11 @@ export interface RenaksiIndividuRealisasiRequest {
   targetRealisasiId: number | null;
   kodeOpd: string;
   nip: string;
+  levelPegawai: string;
   kodeRekin: string;
   kodeRenaksi: string;
   kodePelaksanaan: string;
-  realisasi: number;
+  realisasi: number | null;
   tahun: string;
   bulan: string;
   satuan: string;
@@ -421,7 +429,7 @@ export interface RekinTarget {
   indikator: string;
   targetId: string;
   target: string;
-  realisasi: number | undefined;
+  realisasi: number | null;
   satuan: string;
   tahun: string;
   bulan?: string;
@@ -435,6 +443,7 @@ export interface RekinTarget {
   kodeOpd?: string | null;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
+  keterangan?: string | null;
 }
 
 export interface RekinRealisasiRequest {
@@ -444,12 +453,14 @@ export interface RekinRealisasiRequest {
   kodeSasaranOpd?: string;
   kodeIndikatorPKrekin: string;
   kodeTargetPKrekin: string;
-  realisasi: number;
+  realisasi: number | null;
   jenisRealisasi: JenisRealisasiValue;
   tahun: string;
+  levelPegawai: string;
   bulan: string;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
+  keterangan?: string | null;
 }
 
 export interface RekinData {
@@ -489,7 +500,7 @@ export interface TargetData {
   tahun: string;
   bulan: string;
   target: number;
-  realisasi: number;
+  realisasi: number | null;
   jenisRealisasi: string;
   faktorPenunjang: string;
   faktorPenghambat: string;
@@ -510,7 +521,7 @@ export interface RekinIndividuResponse {
   kode_indikator_pk_rekin: string;
   kode_target_pk_rekin: string;
   kode_sasaran_opd: string;
-  realisasi: number;
+  realisasi: number | null;
   jenis_realisasi: string;
   faktor_penunjang: string;
   faktor_penghambat: string;
@@ -530,12 +541,13 @@ export interface RekinPenetapanTarget {
   tahun: number;
   target: number;
   satuan: string;
-  realisasi: number;
+  realisasi: number | null;
   capaian: number;
   keterangan_capaian: string;
   faktor_penunjang: string;
   faktor_penghambat: string;
   jenis_realisasi: string;
+  keterangan?: string | null;
 }
 
 export interface RekinPenetapanIndikator {
@@ -665,6 +677,7 @@ export interface TargetRealisasiCapaianSasaran {
   tahun: string;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
+  keterangan?: string | null;
 }
 
 export interface SasaranPemdaRealisasiGroupedIndikator {
@@ -744,6 +757,7 @@ export interface TujuanOpdTargetRealisasiCapaian {
   sumberData: string;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
+  keterangan?: string | null;
 }
 
 export interface TujuanOpdRealisasi {
@@ -817,6 +831,7 @@ export interface TujuanOpdPenetapanTarget {
   faktor_penghambat?: string | null;
   bukti_pendukung?: string | null;
   keterangan_bukti_pendukung?: string | null;
+  keterangan?: string | null;
 }
 
 export interface TujuanOpdPenetapanIndikator {
@@ -909,7 +924,7 @@ export interface TujuanOpdRealisasiPayload {
   kodeTujuanOpd: string;
   kodeIndikator: string;
   kodeTarget: string;
-  realisasi: number;
+  realisasi: number | null;
   jenisRealisasi: JenisRealisasiValue;
   tahun: string;
   bulan: string;
@@ -953,6 +968,37 @@ export interface TujuanOpdFaktorPenghambatPayload {
   tahun: string;
   bulan: string;
   faktorPenghambat: string;
+}
+
+export interface TujuanOpdKeteranganPayload {
+  kodeOpd: string;
+  kodeTujuanOpd: string;
+  kodeIndikator: string;
+  kodeTarget: string;
+  tahun: string;
+  bulan: string;
+  keterangan: string;
+}
+
+export interface TujuanOpdKeteranganResponse {
+  id: number;
+  kodeOpd: string;
+  tahun: string;
+  bulan: string;
+  kodeTujuanOpd: string;
+  kodeIndikator: string;
+  kodeTarget: string;
+  realisasi: number;
+  jenisRealisasi: string;
+  faktorPenunjang: string;
+  faktorPenghambat: string;
+  buktiPendukung: string;
+  keteranganBuktiPendukung: string;
+  keterangan: string;
+  createdBy: string;
+  createdDate: string;
+  lastModifiedDate: string;
+  lastModifiedBy: string;
 }
 
 export interface TujuanOpdFaktorPenghambatResponse {
@@ -1312,7 +1358,7 @@ export interface RenjaTarget {
   indikator: string;
   targetId: string;
   target: string;
-  realisasi: number;
+  realisasi: number | null;
   satuan: string;
   tahun: string;
   bulan?: string;
@@ -1331,6 +1377,7 @@ export interface RenjaTarget {
   targetRealisasi?: number;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
+  keterangan?: string | null;
   kodePk?: string;
 }
 
@@ -1741,6 +1788,7 @@ export interface TujuanPemdaPenetapanTarget {
   faktor_penghambat: string;
   bukti_pendukung: string;
   keterangan_bukti_pendukung: string;
+  keterangan?: string | null;
 }
 
 export interface TujuanPemdaPenetapanIndikator {
@@ -1936,6 +1984,7 @@ export interface TujuanPemdaPenetapanTarget {
   faktor_penghambat: string;
   bukti_pendukung: string;
   keterangan_bukti_pendukung: string;
+  keterangan?: string | null;
 }
 
 export interface TujuanPemdaPenetapanIndikator {
@@ -1974,6 +2023,7 @@ export interface SasaranPemdaPenetapanTarget {
   faktor_penghambat: string;
   bukti_pendukung: string;
   keterangan_bukti_pendukung: string;
+  keterangan?: string | null;
 }
 
 export interface SasaranPemdaPenetapanIndikator {

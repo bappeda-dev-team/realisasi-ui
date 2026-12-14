@@ -5,7 +5,6 @@ import { useSubmitData } from '@/hooks/useSubmitData';
 import { getMonthKey } from '@/lib/months';
 import { FormProps, RealisasiSasaran, TargetRealisasiCapaianSasaran, SasaranRequest } from '@/types';
 import { getSessionId, notifySessionExpired } from '@/lib/session';
-import { isPdfFile, PDF_UPLOAD_ERROR } from '@/lib/file-validation';
 
 const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasaran[], RealisasiSasaran[]> & { tahun: number; bulan: string; bulanLabel?: string }> = ({
     requestValues,
@@ -34,7 +33,7 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
                 kodeSasaranPemda: indikator.sasaranId,
                 kodeIndikator: indikator.indikatorId,
                 kodeTarget: indikator.targetId,
-                realisasi: indikator.realisasi,
+                realisasi: indikator.realisasi ?? null,
                 satuan: indikator.satuan,
                 tahun: indikator.tahun,
                 jenisRealisasi: null,
@@ -46,16 +45,6 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
         setFormData(generatedFormData);
     }, [filteredRequestValues, normalizedBulan]);
 
-    const invalidRealisasiTargets = useMemo(
-        () =>
-            formData.filter((item) => {
-                if (typeof item.realisasi !== "number") return true;
-                if (!Number.isFinite(item.realisasi)) return true;
-                return item.realisasi <= 0;
-            }),
-        [formData],
-    );
-
     const convertToDisplayString = (value: number | string | '' | null | undefined): string => {
         if (value === '' || value === null || value === undefined) return '';
         return value.toString().replace(/\./g, ',');
@@ -63,24 +52,20 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
 
     // handle saat berubah ?
     const handleChange = (indikatorId: string, tahun: string, kodeTarget: string, value: string) => {
-        const normalizedValue = value.replace(',', '.');
-        const numericReal = value === '' ? '' : parseFloat(normalizedValue);
+        const trimmed = value.trim();
+        const normalizedValue = trimmed.replace(',', '.');
+        const numericReal = trimmed === '' ? 0 : parseFloat(normalizedValue);
 
         setFormData((prev) =>
             prev.map((item) =>
                 item.kodeIndikator === indikatorId && item.tahun === tahun && item.kodeTarget === kodeTarget
-                    ? { ...item, realisasi: isNaN(Number(numericReal)) || numericReal === '' ? '' : numericReal }
+                    ? { ...item, realisasi: isNaN(numericReal) ? null : numericReal }
                     : item
             )
         );
     };
 
     const handleUploadFile = async (indikatorId: string, tahun: string, kodeTarget: string, file: File) => {
-        if (!isPdfFile(file)) {
-            alert(PDF_UPLOAD_ERROR);
-            return;
-        }
-
         try {
             const sessionId = getSessionId();
             if (!sessionId) {
@@ -144,21 +129,15 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
             return;
         }
 
-        if (invalidRealisasiTargets.length > 0) {
-            setValidationError("Realisasi harus diisi dengan angka lebih dari 0 untuk semua target sebelum menyimpan.");
-            return;
-        }
-
-        if (formData.some((item) => !item.buktiPendukung)) {
-            alert(PDF_UPLOAD_ERROR);
-            return;
-        }
-
         setProses(true);
 
         const results: RealisasiSasaran[] = [];
         for (const item of formData) {
-            const result = await submit({ ...item, jenisRealisasi: null });
+            const result = await submit({
+                ...item,
+                realisasi: item.realisasi ?? 0,
+                jenisRealisasi: null,
+            });
             if (result) {
                 results.push(result);
             } else {
@@ -203,9 +182,12 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
                                 id={`realisasi-${ind.indikatorId}-${ind.targetId}`}
                                 type="text"
                                 className="w-full border rounded px-2 py-1 text-sm"
-                                name={`realisasi[${ind.targetRealisasiId ?? ind.targetId}][${ind.tahun}]`}
-                                value={convertToDisplayString(formData.find((f) => f.kodeIndikator === ind.indikatorId && f.tahun === ind.tahun && f.kodeTarget === ind.targetId)?.realisasi ?? null)}
-                                onChange={(e) => handleChange(ind.indikatorId, ind.tahun, ind.targetId, e.target.value)}
+                                 name={`realisasi[${ind.targetRealisasiId ?? ind.targetId}][${ind.tahun}]`}
+                                 value={convertToDisplayString(formData.find((f) => f.kodeIndikator === ind.indikatorId && f.tahun === ind.tahun && f.kodeTarget === ind.targetId)?.realisasi ?? null)}
+                                 onFocus={(e) => {
+                                     if (e.currentTarget.value === '0') e.currentTarget.select();
+                                 }}
+                                 onChange={(e) => handleChange(ind.indikatorId, ind.tahun, ind.targetId, e.target.value)}
                                 placeholder="Masukkan nilai realisasi..."
                             />
                         </div>
@@ -220,7 +202,7 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
                         
                         <div>
                             <label className="uppercase text-xs font-bold text-gray-700 mb-1 block" htmlFor={`fileUpload-${ind.indikatorId}-${ind.targetId}`}>
-                                Upload Bukti Pendukung (harus dalam bentuk PDF):
+                                 Upload Bukti Pendukung:
                             </label>
                             <div className="flex items-center gap-2 mb-2 px-2 py-1 w-full border rounded bg-white">
                                 <label className="cursor-pointer shrink-0">
@@ -230,7 +212,6 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
                                     <input
                                         id={`fileUpload-${ind.indikatorId}-${ind.targetId}`}
                                         type="file"
-                                        accept="application/pdf,.pdf"
                                         className="hidden"
                                         onChange={(e) => {
                                             if (e.target.files && e.target.files[0]) {

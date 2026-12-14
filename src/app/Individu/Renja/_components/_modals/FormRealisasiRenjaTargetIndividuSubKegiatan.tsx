@@ -9,7 +9,7 @@ import { useUserContext } from "@/context/UserContext";
 import { useSubmitData } from "@/hooks/useSubmitData";
 import { getMonthKey, getMonthName } from "@/lib/months";
 import { getSessionId, notifySessionExpired } from "@/lib/session";
-import { isPdfFile, PDF_UPLOAD_ERROR } from "@/lib/file-validation";
+import { getEffectiveUserLevel } from "@/lib/userLevelStyle";
 
 type FormRealisasiRenjaTargetIndividuSubKegiatanProps = FormProps<RenjaTarget[], RenjaTarget[]>;
 
@@ -18,13 +18,14 @@ interface SubkegiatanRealisasiRequest {
   tahun: string;
   bulan: string;
   nip: string;
+  levelPegawai: string;
   kodeSubKegiatan: string;
   kodeIndikator: string;
   kodeTarget: string;
   kodePagu: string;
-  target_realisasi: number;
+  target_realisasi: number | null;
   pagu: number;
-  realisasi_target: number;
+  realisasi_target: number | null;
   realisasi_pagu: number;
   jenisRealisasi: null;
   buktiPendukung?: string | null;
@@ -35,7 +36,7 @@ const FormRealisasiRenjaTargetIndividuSubKegiatan: React.FC<FormRealisasiRenjaTa
   const [formData, setFormData] = useState<RenjaTarget[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
-  const { tahun: selectedTahun, activatedBulan, activatedDinas } = useFilterContext();
+  const { tahun: selectedTahun, activatedBulan, activatedDinas, activatedLevelRole } = useFilterContext();
   const { user } = useUserContext();
   const monthKey = getMonthKey(activatedBulan);
   const monthLabel = getMonthName(activatedBulan);
@@ -44,6 +45,7 @@ const FormRealisasiRenjaTargetIndividuSubKegiatan: React.FC<FormRealisasiRenjaTa
   // Determine kodeOpd: prefer activatedDinas if admin-scoped, fall back to user's kode_opd
   const effectiveKodeOpd =
     activatedDinas ?? user?.kode_opd ?? "";
+  const levelPegawai = activatedLevelRole || getEffectiveUserLevel(user, activatedLevelRole) || "";
 
   const submitUrl = '/api/v1/realisasi/renja_individu/subkegiatan';
 
@@ -69,7 +71,7 @@ const FormRealisasiRenjaTargetIndividuSubKegiatan: React.FC<FormRealisasiRenjaTa
     setFormData((previous) =>
       previous.map((item) =>
         item.targetId === targetId && item.tahun === tahun
-          ? { ...item, realisasi: isNaN(parsedValue) ? 0 : parsedValue }
+          ? { ...item, realisasi: value.trim() === "" || isNaN(parsedValue) ? 0 : parsedValue }
           : item
       )
     );
@@ -89,12 +91,6 @@ const FormRealisasiRenjaTargetIndividuSubKegiatan: React.FC<FormRealisasiRenjaTa
     if (!e.target.files || e.target.files.length === 0) return;
     const file = e.target.files[0];
 
-    if (!isPdfFile(file)) {
-      alert(PDF_UPLOAD_ERROR);
-      e.target.value = "";
-      return;
-    }
-    
     try {
         const sessionId = getSessionId();
         if (!sessionId) {
@@ -158,23 +154,19 @@ const FormRealisasiRenjaTargetIndividuSubKegiatan: React.FC<FormRealisasiRenjaTa
       return;
     }
 
-    if (!item.buktiPendukung) {
-      alert(PDF_UPLOAD_ERROR);
-      return;
-    }
-
     const payload: SubkegiatanRealisasiRequest = {
       kodeOpd: effectiveKodeOpd,
       tahun: item.tahun,
-      bulan: monthKey,
-      nip: item.nip,
-      kodeSubKegiatan: item.kodePk ?? item.kodeRenja,
+       bulan: monthKey,
+       nip: item.nip,
+       levelPegawai: levelPegawai.trim().toLowerCase(),
+        kodeSubKegiatan: item.kodeRenja,
       kodeIndikator: item.idIndikator,
       kodeTarget: item.targetId,
       kodePagu: item.kodePagu ?? "",
-      target_realisasi: parseFloat(item.target) || 0,
+      target_realisasi: item.target.trim() === "" ? null : parseFloat(item.target),
       pagu: item.pagu ?? 0,
-      realisasi_target: item.realisasi,
+       realisasi_target: item.realisasi ?? 0,
       realisasi_pagu: item.realisasiPagu ?? 0,
       jenisRealisasi: null,
       buktiPendukung: item.buktiPendukung,
@@ -245,7 +237,10 @@ const FormRealisasiRenjaTargetIndividuSubKegiatan: React.FC<FormRealisasiRenjaTa
                 className="w-full border rounded px-2 py-1 text-sm mb-1"
                 step="0.01"
                 name={`realisasi[${target.targetId}][${target.tahun}]`}
-                value={target.realisasi || ''}
+                value={target.realisasi ?? ''}
+                onFocus={(event) => {
+                  if (event.currentTarget.value === '0') event.currentTarget.select();
+                }}
                 onChange={(event) =>
                   handleChange(target.targetId, target.tahun, event.target.value)
                 }
@@ -255,7 +250,7 @@ const FormRealisasiRenjaTargetIndividuSubKegiatan: React.FC<FormRealisasiRenjaTa
                 {target.satuan}
               </p>
               <label className="uppercase text-xs font-bold text-gray-700 mb-2 mt-2" htmlFor={`fileUpload-${target.targetId}`}>
-                Upload Bukti Pendukung (harus dalam bentuk PDF):
+                 Upload Bukti Pendukung:
               </label>
               <div className="flex items-center gap-2 mb-2 px-2 py-1 w-full border rounded bg-white">
                 <label className="cursor-pointer shrink-0">
@@ -264,7 +259,6 @@ const FormRealisasiRenjaTargetIndividuSubKegiatan: React.FC<FormRealisasiRenjaTa
                   </span>
                   <input
                     type="file"
-                    accept="application/pdf,.pdf"
                     className="hidden"
                     id={`fileUpload-${target.targetId}`}
                     onChange={(e) => handleUploadFile(e, target.targetId, target.tahun)}

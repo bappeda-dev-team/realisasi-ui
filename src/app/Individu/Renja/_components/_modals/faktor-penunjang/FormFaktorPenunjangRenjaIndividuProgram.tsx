@@ -8,12 +8,14 @@ import { getSessionId, notifySessionExpired } from '@/lib/session';
 
 interface FormFaktorPenunjangRenjaIndividuProgramProps {
   kodeOpd: string;
+  nip: string;
   kode: string;
   kodeIndikator: string;
   kodeTarget: string;
   kodePagu: string;
   tahun: string;
   bulan: string;
+  levelPegawai: string;
   currentValue: string;
   onClose: () => void;
   onSuccess: () => void;
@@ -23,12 +25,14 @@ const ENDPOINT = '/api/v1/realisasi/renja_individu/program/faktor-penunjang';
 
 const FormFaktorPenunjangRenjaIndividuProgram: React.FC<FormFaktorPenunjangRenjaIndividuProgramProps> = ({
   kodeOpd,
+  nip,
   kode,
   kodeIndikator,
   kodeTarget,
   kodePagu,
   tahun,
   bulan,
+  levelPegawai,
   currentValue,
   onClose,
   onSuccess,
@@ -59,14 +63,16 @@ const FormFaktorPenunjangRenjaIndividuProgram: React.FC<FormFaktorPenunjangRenja
         },
         credentials: 'include',
         body: JSON.stringify({
-          kodeOpd,
-          kodeProgram: kode,
+           kodeOpd,
+           nip,
+           kodeProgram: kode,
           kodeIndikator,
           kodeTarget,
-          kodePagu,
-          tahun,
-          bulan: normalizedBulan,
-          faktorPenunjang: value,
+           kodePagu,
+           tahun,
+           bulan: normalizedBulan,
+           levelPegawai: levelPegawai.trim().toLowerCase(),
+           faktorPenunjang: value,
         }),
       });
       if (res.status === 401 || res.status === 403) {

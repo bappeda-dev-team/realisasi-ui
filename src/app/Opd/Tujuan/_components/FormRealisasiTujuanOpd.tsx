@@ -8,7 +8,6 @@ import { useFilterContext } from '@/context/FilterContext';
 import { TujuanOpdRealisasiResponse, TujuanOpdRealisasiPayload, JenisRealisasiValue } from '@/types';
 import React, { useState } from 'react';
 import { getSessionId, notifySessionExpired } from '@/lib/session';
-import { isPdfFile, PDF_UPLOAD_ERROR } from '@/lib/file-validation';
 
 interface FormRealisasiTujuanOpdProps {
   requestValues: {
@@ -64,12 +63,6 @@ const FormRealisasiTujuanOpd: React.FC<FormRealisasiTujuanOpdProps> = ({
     if (!e.target.files || e.target.files.length === 0) return;
     const file = e.target.files[0];
 
-    if (!isPdfFile(file)) {
-      alert(PDF_UPLOAD_ERROR);
-      e.target.value = '';
-      return;
-    }
-    
     try {
         const sessionId = getSessionId();
         if (!sessionId) {
@@ -123,30 +116,19 @@ const FormRealisasiTujuanOpd: React.FC<FormRealisasiTujuanOpdProps> = ({
 
     const trimmed = realisasiValue.trim();
     const normalizedValue = trimmed.replace(',', '.');
-    const parsedCheck = parseFloat(normalizedValue);
-    if (trimmed === '' || parsedCheck === 0) {
-      setValidationError('Nilai realisasi tidak boleh 0 atau kosong.');
-      return;
-    }
 
-    if (!fileUrl) {
-      alert(PDF_UPLOAD_ERROR);
-      return;
-    }
+    const numericReal = trimmed === '' ? 0 : parseFloat(normalizedValue);
 
-    let numericReal = 0;
-    if (trimmed !== '') {
-      const parsed = parseFloat(normalizedValue);
-      if (!Number.isNaN(parsed)) {
-        numericReal = parsed;
-      }
+    if (!Number.isFinite(numericReal)) {
+      setValidationError('Nilai realisasi harus berupa angka yang valid.');
+      return;
     }
 
     const payload: TujuanOpdRealisasiPayload = {
       kodeTujuanOpd: requestValues.kodeTujuanOpd,
       kodeIndikator: requestValues.kodeIndikator,
       kodeTarget: requestValues.kodeTarget,
-      realisasi: numericReal,
+      realisasi: numericReal || 0,
       jenisRealisasi: null,
       tahun: String(tahun),
       bulan: normalizedBulan,
@@ -192,8 +174,11 @@ const FormRealisasiTujuanOpd: React.FC<FormRealisasiTujuanOpdProps> = ({
               id="realisasi"
               type="text"
               className="w-full border rounded px-2 py-1 text-sm"
-              value={realisasiValue}
-              onChange={(e) => setRealisasiValue(e.target.value)}
+               value={realisasiValue}
+               onFocus={(e) => {
+                 if (e.currentTarget.value === '0') e.currentTarget.select();
+               }}
+               onChange={(e) => setRealisasiValue(e.target.value.trim() === '' ? '0' : e.target.value)}
               placeholder="Masukkan nilai realisasi..."
             />
           </div>
@@ -208,7 +193,7 @@ const FormRealisasiTujuanOpd: React.FC<FormRealisasiTujuanOpdProps> = ({
           
           <div>
             <label className="uppercase text-xs font-bold text-gray-700 mb-1 block" htmlFor="fileUpload">
-                Upload Bukti Pendukung (harus dalam bentuk PDF):
+                 Upload Bukti Pendukung:
             </label>
             <div className="flex items-center gap-2 mb-2 px-2 py-1 w-full border rounded bg-white">
                 <label className="cursor-pointer shrink-0">
@@ -218,7 +203,6 @@ const FormRealisasiTujuanOpd: React.FC<FormRealisasiTujuanOpdProps> = ({
                     <input
                         id="fileUpload"
                         type="file"
-                        accept="application/pdf,.pdf"
                         className="hidden"
                         onChange={handleUploadFile}
                     />

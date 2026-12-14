@@ -91,6 +91,7 @@ export default function Tujuan() {
                     bulan: String(realisasiData.bulan),
                     buktiPendukung: tgt.bukti_pendukung,
                     keteranganBuktiPendukung: tgt.keterangan_bukti_pendukung,
+                    keterangan: tgt.keterangan,
                 }))
             }))
         }));
@@ -213,6 +214,7 @@ export default function Tujuan() {
             "Keterangan Capaian",
             "Faktor Penunjang",
             "Faktor Penghambat",
+            "Keterangan",
         ]];
 
         const tableBody: any[] = [];
@@ -223,6 +225,7 @@ export default function Tujuan() {
                     tujuanIndex + 1,
                     sanitizeForPdf(tujuan.tujuanPemda),
                     sanitizeForPdf(tujuan.visiMisi),
+                    "-",
                     "-",
                     "-",
                     "-",
@@ -266,6 +269,7 @@ export default function Tujuan() {
                         sanitizeForPdf(target.keteranganCapaian ? formatPercentageText(target.keteranganCapaian) : "-"),
                         sanitizeForPdf(target.faktorPenunjang ?? '-'),
                         sanitizeForPdf(target.faktorPenghambat ?? '-'),
+                        sanitizeForPdf(target.keterangan ?? '-'),
                     ]);
                 });
             });
@@ -318,6 +322,7 @@ export default function Tujuan() {
                 9: { cellWidth: 60 },
                 10: { cellWidth: 140 },
                 11: { cellWidth: 140 },
+                12: { cellWidth: 140 },
             },
             tableWidth: "wrap",
             margin: { top: 72, right: 40, bottom: 40, left: 40 },

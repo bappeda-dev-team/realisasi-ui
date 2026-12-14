@@ -11,6 +11,7 @@ interface FormFaktorPenghambatRenaksiIndividuProps {
     targetId: string;
     tahun: string;
     bulan: string;
+    levelPegawai: string;
     nip: string;
     currentValue: string;
     kodeOpd: string;
@@ -24,6 +25,7 @@ const FormFaktorPenghambatRenaksiIndividu: React.FC<FormFaktorPenghambatRenaksiI
     targetId,
     tahun,
     bulan,
+    levelPegawai,
     nip,
     currentValue,
     kodeOpd,
@@ -61,6 +63,7 @@ const FormFaktorPenghambatRenaksiIndividu: React.FC<FormFaktorPenghambatRenaksiI
                     nip,
                     tahun,
                     bulan: normalizedBulan,
+                    levelPegawai,
                     kodeRekin,
                     kodeRenaksi: renaksiId,
                     kodePelaksanaan: targetId,

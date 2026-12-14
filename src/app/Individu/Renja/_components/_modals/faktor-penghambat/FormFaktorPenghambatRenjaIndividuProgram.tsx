@@ -8,12 +8,14 @@ import { getSessionId, notifySessionExpired } from '@/lib/session';
 
 interface FormFaktorPenghambatRenjaIndividuProgramProps {
   kodeOpd: string;
+  nip: string;
   kode: string;
   kodeIndikator: string;
   kodeTarget: string;
   kodePagu: string;
   tahun: string;
   bulan: string;
+  levelPegawai: string;
   currentValue: string;
   onClose: () => void;
   onSuccess: () => void;
@@ -24,12 +26,14 @@ const KODE_FIELD = 'kodeProgram';
 
 const FormFaktorPenghambatRenjaIndividuProgram: React.FC<FormFaktorPenghambatRenjaIndividuProgramProps> = ({
   kodeOpd,
+  nip,
   kode,
   kodeIndikator,
   kodeTarget,
   kodePagu,
   tahun,
   bulan,
+  levelPegawai,
   currentValue,
   onClose,
   onSuccess,
@@ -60,14 +64,16 @@ const FormFaktorPenghambatRenjaIndividuProgram: React.FC<FormFaktorPenghambatRen
         },
         credentials: 'include',
         body: JSON.stringify({
-          kodeOpd,
-          [KODE_FIELD]: kode,
+           kodeOpd,
+           nip,
+           [KODE_FIELD]: kode,
           kodeIndikator,
           kodeTarget,
-          kodePagu,
-          tahun,
-          bulan: normalizedBulan,
-          faktorPenghambat: value,
+           kodePagu,
+           tahun,
+           bulan: normalizedBulan,
+           levelPegawai: levelPegawai.trim().toLowerCase(),
+           faktorPenghambat: value,
         }),
       });
       if (res.status === 401 || res.status === 403) {

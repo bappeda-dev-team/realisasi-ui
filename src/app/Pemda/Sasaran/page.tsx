@@ -82,6 +82,7 @@ const SasaranPage = () => {
           tahun: String(realisasiData.tahun_aktif),
           buktiPendukung: tgt.bukti_pendukung,
           keteranganBuktiPendukung: tgt.keterangan_bukti_pendukung,
+          keterangan: tgt.keterangan,
         }))
       }))
     }));
@@ -205,6 +206,7 @@ const SasaranPage = () => {
       "Keterangan Capaian",
       "Faktor Penunjang",
       "Faktor Penghambat",
+      "Keterangan",
     ]];
 
     const tableBody: any[] = [];
@@ -214,6 +216,7 @@ const SasaranPage = () => {
         tableBody.push([
           sasaranIndex + 1,
           sanitizeForPdf(sasaran.sasaranPemda),
+          "-",
           "-",
           "-",
           "-",
@@ -241,6 +244,7 @@ const SasaranPage = () => {
             "-",
             "-",
             "-",
+            "-",
           ]);
           return;
         }
@@ -256,6 +260,7 @@ const SasaranPage = () => {
             sanitizeForPdf(target.keteranganCapaian ? formatPercentageText(target.keteranganCapaian) : "-"),
             sanitizeForPdf(target.faktorPenunjang ?? "-"),
             sanitizeForPdf(target.faktorPenghambat ?? "-"),
+            sanitizeForPdf(target.keterangan ?? "-"),
           ]);
         });
       });
@@ -306,6 +311,7 @@ const SasaranPage = () => {
         8: { cellWidth: 70 },
         9: { cellWidth: 100 },
         10: { cellWidth: 100 },
+        11: { cellWidth: 100 },
       },
       tableWidth: "wrap",
       margin: { top: 72, right: 40, bottom: 40, left: 40 },

@@ -140,6 +140,7 @@ export default function TujuanPage() {
             sumberData: ind.sumber_data ?? '-',
             buktiPendukung: tgt.bukti_pendukung ?? null,
             keteranganBuktiPendukung: tgt.keterangan_bukti_pendukung ?? null,
+            keterangan: tgt.keterangan ?? null,
           });
         });
 
@@ -255,6 +256,7 @@ export default function TujuanPage() {
       "Keterangan Capaian",
       "Faktor Penunjang",
       "Faktor Penghambat",
+      "Keterangan",
     ]];
 
     const tableBody: any[] = [];
@@ -263,7 +265,7 @@ export default function TujuanPage() {
       const detailRows: Array<Array<string | number>> = [];
 
       if (!tujuan.indikator.length) {
-        detailRows.push(["-", "-", "-", "-", "-", "-", "-", "-", "-", "-"]);
+         detailRows.push(["-", "-", "-", "-", "-", "-", "-", "-", "-", "-", "-"]);
       } else {
         tujuan.indikator.forEach((indikator) => {
           if (!indikator.targets.length) {
@@ -292,6 +294,7 @@ export default function TujuanPage() {
               sanitizeForPdf(formatPercentageText(target.keteranganCapaian)),
               sanitizeForPdf(target.faktorPenunjang ?? '-'),
               sanitizeForPdf(target.faktorPenghambat ?? '-'),
+              sanitizeForPdf(target.keterangan ?? '-'),
             ]);
           });
         });
@@ -342,7 +345,8 @@ export default function TujuanPage() {
         7: { cellWidth: 50, halign: "center" },
         8: { cellWidth: 70 },
         9: { cellWidth: 140 },
-        10: { cellWidth: 140 },
+         10: { cellWidth: 140 },
+         11: { cellWidth: 140 },
       },
       tableWidth: "wrap",
       margin: { top: 72, right: 40, bottom: 40, left: 40 },

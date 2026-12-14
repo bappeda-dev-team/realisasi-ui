@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ButtonSky } from "@/components/Global/Button/button";
 import { LoadingButtonClip } from "@/components/Global/Loading";
 import { FormProps, RekinTarget, RekinRealisasiRequest, RekinIndividuResponse, JenisRealisasiValue } from "@/types";
@@ -9,7 +9,7 @@ import { useUserContext } from "@/context/UserContext";
 import { useSubmitData } from "@/hooks/useSubmitData";
 import { getMonthKey, getMonthName } from "@/lib/months";
 import { getSessionId, notifySessionExpired } from "@/lib/session";
-import { isPdfFile, PDF_UPLOAD_ERROR } from "@/lib/file-validation";
+import { getEffectiveUserLevel } from "@/lib/userLevelStyle";
 type FormRealisasiRekinIndividuProps = FormProps<RekinTarget[], RekinTarget[]>;
 
 const FormRealisasiRekinIndividu: React.FC<FormRealisasiRekinIndividuProps> = ({ requestValues, onClose, onSuccess }) => {
@@ -17,7 +17,7 @@ const FormRealisasiRekinIndividu: React.FC<FormRealisasiRekinIndividuProps> = ({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [validationError, setValidationError] = useState<string | null>(null);
     const [submitErrors, setSubmitErrors] = useState<string[]>([]);
-    const { tahun: selectedTahun, activatedBulan, activatedDinas } = useFilterContext();
+    const { tahun: selectedTahun, activatedBulan, activatedDinas, activatedLevelRole } = useFilterContext();
     const { user } = useUserContext();
     const monthKey = getMonthKey(activatedBulan);
     const monthLabel = getMonthName(activatedBulan);
@@ -26,15 +26,6 @@ const FormRealisasiRekinIndividu: React.FC<FormRealisasiRekinIndividuProps> = ({
     const submitUrl = '/api/v1/realisasi/rekin';
     
 	const { submit, loading, error } = useSubmitData<RekinIndividuResponse>({ url: submitUrl });
-    const invalidRealisasiTargets = useMemo(
-        () =>
-            formData.filter((item) => {
-                if (typeof item.realisasi !== "number") return true;
-                if (!Number.isFinite(item.realisasi)) return true;
-                return item.realisasi <= 0;
-            }),
-        [formData],
-    );
 
 
     useEffect(() => {
@@ -48,7 +39,7 @@ const FormRealisasiRekinIndividu: React.FC<FormRealisasiRekinIndividuProps> = ({
                 ...item,
                 tahun: selectedTahun ?? item.tahun,
                 bulan: monthKey ?? item.bulan,
-                realisasi: item.realisasi,
+                    realisasi: item.realisasi ?? null,
             }))
         );
     }, [requestValues, selectedTahun, monthKey]);
@@ -57,7 +48,7 @@ const FormRealisasiRekinIndividu: React.FC<FormRealisasiRekinIndividuProps> = ({
         setFormData((previous) =>
             previous.map((item) =>
                 item.targetId === targetId && item.tahun === tahun
-                    ? { ...item, realisasi: value === "" ? undefined : (parseFloat(value) || 0) }
+                    ? { ...item, realisasi: value.trim() === "" ? 0 : (parseFloat(value) || 0) }
                     : item
             )
         );
@@ -77,12 +68,6 @@ const FormRealisasiRekinIndividu: React.FC<FormRealisasiRekinIndividuProps> = ({
         if (!e.target.files || e.target.files.length === 0) return;
         const file = e.target.files[0];
 
-        if (!isPdfFile(file)) {
-            alert(PDF_UPLOAD_ERROR);
-            e.target.value = "";
-            return;
-        }
-        
         try {
             const sessionId = getSessionId();
             if (!sessionId) {
@@ -145,22 +130,20 @@ const FormRealisasiRekinIndividu: React.FC<FormRealisasiRekinIndividuProps> = ({
             return;
         }
 
-        // if (invalidRealisasiTargets.length > 0) {
-        //     setValidationError("Realisasi harus diisi dengan angka lebih dari 0 untuk semua target sebelum menyimpan.");
-        //     return;
-        // }
-
         if (!user) {
             setValidationError("Data user tidak tersedia.");
             return;
         }
 
-        if (formData.some((item) => !item.buktiPendukung)) {
-            alert(PDF_UPLOAD_ERROR);
+        const kodeOpd = activatedDinas ?? user.kode_opd ?? "";
+        const levelPegawai = (
+            activatedLevelRole || getEffectiveUserLevel(user, activatedLevelRole) || ""
+        ).toLowerCase();
+
+        if (!levelPegawai) {
+            setValidationError("Level pegawai belum tersedia.");
             return;
         }
-
-        const kodeOpd = activatedDinas ?? user.kode_opd ?? "";
 
         setIsSubmitting(true);
         const successfulResults: RekinIndividuResponse[] = [];
@@ -175,11 +158,13 @@ const FormRealisasiRekinIndividu: React.FC<FormRealisasiRekinIndividuProps> = ({
                 kodeIndikatorPKrekin: item.indikatorId,
                 kodeTargetPKrekin: item.targetId,
                 realisasi: item.realisasi ?? 0,
-                jenisRealisasi: null,
+                jenisRealisasi: item.jenisRealisasi ?? null,
                 tahun: item.tahun ?? selectedTahun,
+                levelPegawai,
                 bulan: getMonthKey(item.bulan) ?? monthKey,
                 buktiPendukung: item.buktiPendukung,
                 keteranganBuktiPendukung: item.keteranganBuktiPendukung,
+                keterangan: item.keterangan ?? null,
             };
 
             const result = await submit(payload);
@@ -259,7 +244,10 @@ const FormRealisasiRekinIndividu: React.FC<FormRealisasiRekinIndividuProps> = ({
                                 className="w-full border rounded px-2 py-1 text-sm mb-1"
                                 step="0.01"
                                 name={`realisasi[${target.targetId}][${target.tahun}]`}
-                                value={target.realisasi ?? ""}
+                                value={target.realisasi ?? ''}
+                                onFocus={(event) => {
+                                    if (event.currentTarget.value === '0') event.currentTarget.select();
+                                }}
                                 onChange={(event) =>
                                     handleChange(target.targetId, target.tahun, event.target.value)
                                 }
@@ -269,7 +257,7 @@ const FormRealisasiRekinIndividu: React.FC<FormRealisasiRekinIndividuProps> = ({
                                 {target.satuan}
                             </p>
                             <label className="uppercase text-xs font-bold text-gray-700 mb-2 mt-2" htmlFor={`fileUpload-${target.targetId}`}>
-                                Upload Bukti Pendukung (harus dalam bentuk PDF):
+                                Upload Bukti Pendukung:
                             </label>
                             <div className="flex items-center gap-2 mb-2 px-2 py-1 w-full border rounded bg-white">
                                 <label className="cursor-pointer shrink-0">
@@ -278,7 +266,6 @@ const FormRealisasiRekinIndividu: React.FC<FormRealisasiRekinIndividuProps> = ({
                                     </span>
                                     <input
                                         type="file"
-                                        accept="application/pdf,.pdf"
                                         className="hidden"
                                         id={`fileUpload-${target.targetId}`}
                                         onChange={(e) => handleUploadFile(e, target.targetId, target.tahun)}
