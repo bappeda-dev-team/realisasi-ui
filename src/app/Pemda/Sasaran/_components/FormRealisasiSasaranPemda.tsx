@@ -5,6 +5,7 @@ import { useSubmitData } from '@/hooks/useSubmitData';
 import { getMonthKey } from '@/lib/months';
 import { FormProps, RealisasiSasaran, TargetRealisasiCapaianSasaran, SasaranRequest } from '@/types';
 import { getSessionId, notifySessionExpired } from '@/lib/session';
+import { isPdfFile, PDF_UPLOAD_ERROR } from '@/lib/file-validation';
 
 const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasaran[], RealisasiSasaran[]> & { tahun: number; bulan: string; bulanLabel?: string }> = ({
     requestValues,
@@ -66,6 +67,11 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
     };
 
     const handleUploadFile = async (indikatorId: string, tahun: string, kodeTarget: string, file: File) => {
+        if (!isPdfFile(file)) {
+            alert(PDF_UPLOAD_ERROR);
+            return;
+        }
+
         try {
             const sessionId = getSessionId();
             if (!sessionId) {
@@ -126,6 +132,11 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
 
         if (!normalizedBulan) {
             setValidationError('Bulan tidak valid. Silakan pilih bulan aktif terlebih dahulu.');
+            return;
+        }
+
+        if (formData.some((item) => !item.buktiPendukung)) {
+            alert(PDF_UPLOAD_ERROR);
             return;
         }
 
@@ -202,7 +213,7 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
                         
                         <div>
                             <label className="uppercase text-xs font-bold text-gray-700 mb-1 block" htmlFor={`fileUpload-${ind.indikatorId}-${ind.targetId}`}>
-                                 Upload Bukti Pendukung:
+                                Upload Bukti Pendukung (harus dalam bentuk PDF):
                             </label>
                             <div className="flex items-center gap-2 mb-2 px-2 py-1 w-full border rounded bg-white">
                                 <label className="cursor-pointer shrink-0">
@@ -212,6 +223,7 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
                                     <input
                                         id={`fileUpload-${ind.indikatorId}-${ind.targetId}`}
                                         type="file"
+                                        accept="application/pdf,.pdf"
                                         className="hidden"
                                         onChange={(e) => {
                                             if (e.target.files && e.target.files[0]) {

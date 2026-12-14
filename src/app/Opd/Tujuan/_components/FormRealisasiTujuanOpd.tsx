@@ -8,6 +8,7 @@ import { useFilterContext } from '@/context/FilterContext';
 import { TujuanOpdRealisasiResponse, TujuanOpdRealisasiPayload, JenisRealisasiValue } from '@/types';
 import React, { useState } from 'react';
 import { getSessionId, notifySessionExpired } from '@/lib/session';
+import { isPdfFile, PDF_UPLOAD_ERROR } from '@/lib/file-validation';
 
 interface FormRealisasiTujuanOpdProps {
   requestValues: {
@@ -63,6 +64,12 @@ const FormRealisasiTujuanOpd: React.FC<FormRealisasiTujuanOpdProps> = ({
     if (!e.target.files || e.target.files.length === 0) return;
     const file = e.target.files[0];
 
+    if (!isPdfFile(file)) {
+      alert(PDF_UPLOAD_ERROR);
+      e.target.value = '';
+      return;
+    }
+    
     try {
         const sessionId = getSessionId();
         if (!sessionId) {
@@ -116,6 +123,11 @@ const FormRealisasiTujuanOpd: React.FC<FormRealisasiTujuanOpdProps> = ({
 
     const trimmed = realisasiValue.trim();
     const normalizedValue = trimmed.replace(',', '.');
+
+    if (!fileUrl) {
+      alert(PDF_UPLOAD_ERROR);
+      return;
+    }
 
     const numericReal = trimmed === '' ? 0 : parseFloat(normalizedValue);
 
@@ -193,7 +205,7 @@ const FormRealisasiTujuanOpd: React.FC<FormRealisasiTujuanOpdProps> = ({
           
           <div>
             <label className="uppercase text-xs font-bold text-gray-700 mb-1 block" htmlFor="fileUpload">
-                 Upload Bukti Pendukung:
+                Upload Bukti Pendukung (harus dalam bentuk PDF):
             </label>
             <div className="flex items-center gap-2 mb-2 px-2 py-1 w-full border rounded bg-white">
                 <label className="cursor-pointer shrink-0">
@@ -203,6 +215,7 @@ const FormRealisasiTujuanOpd: React.FC<FormRealisasiTujuanOpdProps> = ({
                     <input
                         id="fileUpload"
                         type="file"
+                        accept="application/pdf,.pdf"
                         className="hidden"
                         onChange={handleUploadFile}
                     />
