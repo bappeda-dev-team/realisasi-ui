@@ -123,30 +123,24 @@ const FormRealisasiTujuanOpd: React.FC<FormRealisasiTujuanOpdProps> = ({
 
     const trimmed = realisasiValue.trim();
     const normalizedValue = trimmed.replace(',', '.');
-    const parsedCheck = parseFloat(normalizedValue);
-    if (trimmed === '' || parsedCheck === 0) {
-      setValidationError('Nilai realisasi tidak boleh 0 atau kosong.');
-      return;
-    }
 
     if (!fileUrl) {
       alert(PDF_UPLOAD_ERROR);
       return;
     }
 
-    let numericReal = 0;
-    if (trimmed !== '') {
-      const parsed = parseFloat(normalizedValue);
-      if (!Number.isNaN(parsed)) {
-        numericReal = parsed;
-      }
+    const numericReal = trimmed === '' ? 0 : parseFloat(normalizedValue);
+
+    if (!Number.isFinite(numericReal)) {
+      setValidationError('Nilai realisasi harus berupa angka yang valid.');
+      return;
     }
 
     const payload: TujuanOpdRealisasiPayload = {
       kodeTujuanOpd: requestValues.kodeTujuanOpd,
       kodeIndikator: requestValues.kodeIndikator,
       kodeTarget: requestValues.kodeTarget,
-      realisasi: numericReal,
+      realisasi: numericReal || 0,
       jenisRealisasi: null,
       tahun: String(tahun),
       bulan: normalizedBulan,
@@ -192,8 +186,11 @@ const FormRealisasiTujuanOpd: React.FC<FormRealisasiTujuanOpdProps> = ({
               id="realisasi"
               type="text"
               className="w-full border rounded px-2 py-1 text-sm"
-              value={realisasiValue}
-              onChange={(e) => setRealisasiValue(e.target.value)}
+               value={realisasiValue}
+               onFocus={(e) => {
+                 if (e.currentTarget.value === '0') e.currentTarget.select();
+               }}
+               onChange={(e) => setRealisasiValue(e.target.value.trim() === '' ? '0' : e.target.value)}
               placeholder="Masukkan nilai realisasi..."
             />
           </div>

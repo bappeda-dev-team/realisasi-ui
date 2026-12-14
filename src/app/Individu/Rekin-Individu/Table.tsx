@@ -7,6 +7,7 @@ import { LoadingBeat } from "@/components/Global/Loading";
 import FormRealisasiRekinIndividu from "./_components/FormRealisasiRekinIndividu";
 import FormFaktorPenunjangRekinIndividu from "./_components/FormFaktorPenunjangRekinIndividu";
 import FormFaktorPenghambatRekinIndividu from "./_components/FormFaktorPenghambatRekinIndividu";
+import FormKeteranganRekinIndividu from "./_components/FormKeteranganRekinIndividu";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useFilterContext } from "@/context/FilterContext";
@@ -32,6 +33,9 @@ interface TableRow {
     indikatorNull?: boolean;
 }
 
+const getKeterangan = (item: any): string | null =>
+    item?.keterangan ?? item?.keterangan_realisasi ?? item?.keteranganRealisasi ?? null;
+
 const Table = () => {
     const { user } = useUserContext();
     const { tahun: selectedTahun, activatedDinas, activatedTahun, activatedBulan, namaDinas, activatedLevelRole, activatedNamaPegawai } = useFilterContext();
@@ -47,6 +51,8 @@ const Table = () => {
     const [selectedFaktorRow, setSelectedFaktorRow] = useState<TableRow | null>(null);
     const [isFaktorPenunjangModalOpen, setIsFaktorPenunjangModalOpen] = useState(false);
     const [isFaktorPenghambatModalOpen, setIsFaktorPenghambatModalOpen] = useState(false);
+    const [isKeteranganModalOpen, setIsKeteranganModalOpen] = useState(false);
+    const [selectedKeteranganRow, setSelectedKeteranganRow] = useState<TableRow | null>(null);
 
     const effectiveLevel = getEffectiveUserLevel(user, activatedLevelRole);
 
@@ -92,7 +98,7 @@ const Table = () => {
         }
     }
 
-    const { data, loading, error } = useFetchData<any>({
+    const { data, loading, error, refetch } = useFetchData<any>({
         url: apiUrl,
     });
 
@@ -131,7 +137,8 @@ const Table = () => {
                         faktorPenunjang: item.faktorPenunjang ?? "-",
                         faktorPenghambat: item.faktorPenghambat ?? "-",
                         buktiPendukung: item.buktiPendukung ?? null,
-                        keteranganBuktiPendukung: item.keteranganBuktiPendukung ?? null,
+                         keteranganBuktiPendukung: item.keteranganBuktiPendukung ?? null,
+                         keterangan: getKeterangan(item),
                         idSasaran: item.kodeSasaranOpd ?? null,
                         sasaran: null,
                         kodeOpd: item.kodeOpd ?? user.kode_opd,
@@ -189,7 +196,8 @@ const Table = () => {
                         faktorPenunjang: t.faktor_penunjang ?? "-",
                         faktorPenghambat: t.faktor_penghambat ?? "-",
                         buktiPendukung: t.bukti_pendukung ?? null,
-                        keteranganBuktiPendukung: t.keterangan_bukti_pendukung ?? null,
+                         keteranganBuktiPendukung: t.keterangan_bukti_pendukung ?? null,
+                         keterangan: getKeterangan(t),
                         idSasaran: rekinItem.kode_sasaran_opd ?? null,
                         sasaran: null,
                         kodeOpd: data.kode_opd ?? user.kode_opd,
@@ -241,6 +249,38 @@ const Table = () => {
         setSelectedFaktorRow(null);
     };
 
+    const handleOpenKeterangan = (row: TableRow) => {
+        if (!canEditRealisasi) return;
+        setSelectedKeteranganRow(row);
+        setIsKeteranganModalOpen(true);
+    };
+
+    const handleCloseKeterangan = () => {
+        setIsKeteranganModalOpen(false);
+        setSelectedKeteranganRow(null);
+    };
+
+    const handleKeteranganSuccess = (value: string) => {
+        const selectedRowId = selectedKeteranganRow?.id;
+        const selectedTargetId = selectedKeteranganRow?.targets[0]?.targetId;
+        setRows((current) =>
+            current.map((row) =>
+                row.id === selectedRowId
+                    ? {
+                        ...row,
+                        targets: row.targets.map((t) => ({
+                            ...t,
+                            ...(selectedTargetId == null || t.targetId === selectedTargetId
+                                ? { keterangan: value }
+                                : {}),
+                        })),
+                    }
+                    : row,
+            ),
+        );
+        handleCloseKeterangan();
+    };
+
     const handleFaktorPenunjangSuccess = (value: string) => {
         const rowId = selectedFaktorRow?.id;
         setRows((current) =>
@@ -287,9 +327,10 @@ const Table = () => {
                         targets: updatedTargets,
                     }
                     : row,
-            ),
-        );
+                ),
+            );
         handleCloseModal();
+        refetch();
     };
 
     const modalValues = useMemo(
@@ -323,6 +364,7 @@ const Table = () => {
             "Keterangan Capaian",
             "Faktor Penunjang",
             "Faktor Penghambat",
+            "Keterangan",
         ]];
 
         const tableBody: any[] = [];
@@ -338,6 +380,7 @@ const Table = () => {
                     formatPercentageText(target?.keteranganCapaian || "-"),
                     target?.faktorPenunjang || "-",
                     target?.faktorPenghambat || "-",
+                    target?.keterangan || "-",
                 ];
 
                 if (targetIndex === 0) {
@@ -516,6 +559,12 @@ const Table = () => {
                             >
                                 <div className="flex flex-col items-center"><span>Faktor Penghambat</span><span>(10)</span></div>
                             </th>
+                            <th
+                                rowSpan={2}
+                                className="border-l border-b px-6 py-3 min-w-[250px] text-center"
+                            >
+                                <div className="flex flex-col items-center"><span>Keterangan</span><span>(11)</span></div>
+                            </th>
                         </tr>
                         <tr className={headerColor}>
                             <th className="border-l border-r border-b px-6 py-3 min-w-[80px]"><div className="flex flex-col items-center"><span>Target (%)</span><span>(5)</span></div></th>
@@ -602,6 +651,20 @@ const Table = () => {
                                             )}
                                         </div>
                                     </td>
+                                    <td className="border-r border-b border-emerald-500 px-6 py-4">
+                                        <div className="flex flex-col items-center gap-2">
+                                            <span>{target?.keterangan || "-"}</span>
+                                            {canEditRealisasi && (
+                                                <ButtonGreenBorder
+                                                     className="w-full max-w-[120px] text-xs py-0.5"
+                                                     onClick={!item.indikatorNull ? () => handleOpenKeterangan(item) : undefined}
+                                                     disabled={!!item.indikatorNull}
+                                                 >
+                                                     Keterangan
+                                                 </ButtonGreenBorder>
+                                            )}
+                                        </div>
+                                    </td>
                                 </tr>
                             );
                         })}
@@ -625,6 +688,27 @@ const Table = () => {
 
             {canEditRealisasi && (
                 <FormModal
+                    isOpen={isKeteranganModalOpen}
+                    onClose={handleCloseKeterangan}
+                    title={`Keterangan - ${selectedKeteranganRow?.rekin ?? ""}`}
+                >
+                    <FormKeteranganRekinIndividu
+                        kodeOpd={selectedKeteranganRow?.targets[0]?.kodeOpd ?? kodeOpd ?? ""}
+                        nip={selectedKeteranganRow?.nip ?? nip ?? ""}
+                        tahun={String(yearLabel ?? "")}
+                        bulan={monthLabel ?? ""}
+                        levelPegawai={activatedLevelRole || effectiveLevel || ""}
+                        kodePkRekin={selectedKeteranganRow?.targets[0]?.rekinId ?? ""}
+                        kodeIndikatorPKrekin={selectedKeteranganRow?.targets[0]?.indikatorId ?? ""}
+                        kodeTargetPKrekin={selectedKeteranganRow?.targets[0]?.targetId ?? ""}
+                        currentValue={selectedKeteranganRow?.targets[0]?.keterangan ?? ""}
+                        onSuccess={handleKeteranganSuccess}
+                    />
+                </FormModal>
+            )}
+
+            {canEditRealisasi && (
+                <FormModal
                     isOpen={isFaktorPenunjangModalOpen}
                     onClose={handleCloseFaktorPenunjang}
                     title={`Faktor Penunjang - ${selectedFaktorRow?.rekin ?? ""}`}
@@ -636,6 +720,7 @@ const Table = () => {
                         kodeTarget={selectedFaktorRow?.targets[0]?.targetId ?? ""}
                         tahun={String(yearLabel ?? "")}
                         bulan={monthLabel ?? ""}
+                        levelPegawai={(activatedLevelRole || effectiveLevel || "").toLowerCase()}
                         nip={selectedFaktorRow?.nip ?? ""}
                         currentValue={selectedFaktorRow?.targets[0]?.faktorPenunjang ?? ""}
                         onClose={handleCloseFaktorPenunjang}
@@ -656,6 +741,7 @@ const Table = () => {
                         kodeTarget={selectedFaktorRow?.targets[0]?.targetId ?? ""}
                         tahun={String(yearLabel ?? "")}
                         bulan={monthLabel ?? ""}
+                        levelPegawai={(activatedLevelRole || effectiveLevel || "").toLowerCase()}
                         nip={selectedFaktorRow?.nip ?? ""}
                         currentValue={selectedFaktorRow?.targets[0]?.faktorPenghambat ?? ""}
                         onClose={handleCloseFaktorPenghambat}

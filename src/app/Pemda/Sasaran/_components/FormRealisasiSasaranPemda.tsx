@@ -34,7 +34,7 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
                 kodeSasaranPemda: indikator.sasaranId,
                 kodeIndikator: indikator.indikatorId,
                 kodeTarget: indikator.targetId,
-                realisasi: indikator.realisasi,
+                realisasi: indikator.realisasi ?? null,
                 satuan: indikator.satuan,
                 tahun: indikator.tahun,
                 jenisRealisasi: null,
@@ -46,16 +46,6 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
         setFormData(generatedFormData);
     }, [filteredRequestValues, normalizedBulan]);
 
-    const invalidRealisasiTargets = useMemo(
-        () =>
-            formData.filter((item) => {
-                if (typeof item.realisasi !== "number") return true;
-                if (!Number.isFinite(item.realisasi)) return true;
-                return item.realisasi <= 0;
-            }),
-        [formData],
-    );
-
     const convertToDisplayString = (value: number | string | '' | null | undefined): string => {
         if (value === '' || value === null || value === undefined) return '';
         return value.toString().replace(/\./g, ',');
@@ -63,13 +53,14 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
 
     // handle saat berubah ?
     const handleChange = (indikatorId: string, tahun: string, kodeTarget: string, value: string) => {
-        const normalizedValue = value.replace(',', '.');
-        const numericReal = value === '' ? '' : parseFloat(normalizedValue);
+        const trimmed = value.trim();
+        const normalizedValue = trimmed.replace(',', '.');
+        const numericReal = trimmed === '' ? 0 : parseFloat(normalizedValue);
 
         setFormData((prev) =>
             prev.map((item) =>
                 item.kodeIndikator === indikatorId && item.tahun === tahun && item.kodeTarget === kodeTarget
-                    ? { ...item, realisasi: isNaN(Number(numericReal)) || numericReal === '' ? '' : numericReal }
+                    ? { ...item, realisasi: isNaN(numericReal) ? null : numericReal }
                     : item
             )
         );
@@ -144,11 +135,6 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
             return;
         }
 
-        if (invalidRealisasiTargets.length > 0) {
-            setValidationError("Realisasi harus diisi dengan angka lebih dari 0 untuk semua target sebelum menyimpan.");
-            return;
-        }
-
         if (formData.some((item) => !item.buktiPendukung)) {
             alert(PDF_UPLOAD_ERROR);
             return;
@@ -158,7 +144,11 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
 
         const results: RealisasiSasaran[] = [];
         for (const item of formData) {
-            const result = await submit({ ...item, jenisRealisasi: null });
+            const result = await submit({
+                ...item,
+                realisasi: item.realisasi ?? 0,
+                jenisRealisasi: null,
+            });
             if (result) {
                 results.push(result);
             } else {
@@ -203,9 +193,12 @@ const FormRealisasiSasaranPemda: React.FC<FormProps<TargetRealisasiCapaianSasara
                                 id={`realisasi-${ind.indikatorId}-${ind.targetId}`}
                                 type="text"
                                 className="w-full border rounded px-2 py-1 text-sm"
-                                name={`realisasi[${ind.targetRealisasiId ?? ind.targetId}][${ind.tahun}]`}
-                                value={convertToDisplayString(formData.find((f) => f.kodeIndikator === ind.indikatorId && f.tahun === ind.tahun && f.kodeTarget === ind.targetId)?.realisasi ?? null)}
-                                onChange={(e) => handleChange(ind.indikatorId, ind.tahun, ind.targetId, e.target.value)}
+                                 name={`realisasi[${ind.targetRealisasiId ?? ind.targetId}][${ind.tahun}]`}
+                                 value={convertToDisplayString(formData.find((f) => f.kodeIndikator === ind.indikatorId && f.tahun === ind.tahun && f.kodeTarget === ind.targetId)?.realisasi ?? null)}
+                                 onFocus={(e) => {
+                                     if (e.currentTarget.value === '0') e.currentTarget.select();
+                                 }}
+                                 onChange={(e) => handleChange(ind.indikatorId, ind.tahun, ind.targetId, e.target.value)}
                                 placeholder="Masukkan nilai realisasi..."
                             />
                         </div>

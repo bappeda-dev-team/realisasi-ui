@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ButtonSky } from "@/components/Global/Button/button";
 import { LoadingButtonClip } from "@/components/Global/Loading";
 import { FormProps, RenaksiTarget, RenaksiIndividuRealisasiRequest, RenaksiIndividuRealisasiResponse } from "@/types";
@@ -21,15 +21,6 @@ const FormRealisasiRenaksiIndividu: React.FC<FormRealisasiRenaksiIndividuProps> 
     const submitUrl = '/api/v1/realisasi/renaksi_individu';
 
     const { submit, loading, error } = useSubmitData<RenaksiIndividuRealisasiResponse>({ url: submitUrl });
-    const invalidRealisasiTargets = useMemo(
-        () =>
-            formData.filter((item) => {
-                if (typeof item.realisasi !== "number") return true;
-                if (!Number.isFinite(item.realisasi)) return true;
-                return item.realisasi <= 0;
-            }),
-        [formData],
-    );
     const activeMonthKey = getMonthKey(activatedBulan);
     const activeMonthLabel = activeMonthKey
         ? getMonthName(activatedBulan) ?? `Bulan ${activeMonthKey}`
@@ -55,7 +46,7 @@ const FormRealisasiRenaksiIndividu: React.FC<FormRealisasiRenaksiIndividuProps> 
         setFormData((previous) =>
             previous.map((item) =>
                 item.targetId === targetId && item.tahun === tahun
-                    ? { ...item, realisasi: value === "" ? undefined : (parseFloat(value) || 0) }
+                    ? { ...item, realisasi: value.trim() === "" ? 0 : (parseFloat(value) || 0) }
                     : item
             )
         );
@@ -132,11 +123,6 @@ const FormRealisasiRenaksiIndividu: React.FC<FormRealisasiRenaksiIndividuProps> 
             return;
         }
 
-        if (invalidRealisasiTargets.length > 0) {
-            setValidationError("Realisasi harus diisi dengan angka lebih dari 0 untuk semua target sebelum menyimpan.");
-            return;
-        }
-
         if (formData.some((item) => !item.buktiPendukung)) {
             alert(PDF_UPLOAD_ERROR);
             return;
@@ -154,6 +140,7 @@ const FormRealisasiRenaksiIndividu: React.FC<FormRealisasiRenaksiIndividuProps> 
             targetRealisasiId: null,
             kodeOpd: first.kodeOpd ?? "",
             nip: first.nip,
+            levelPegawai: first.levelPegawai ?? "",
             kodeRekin: first.kodeRekin ?? "",
             kodeRenaksi: first.renaksiId,
             kodePelaksanaan: first.targetId,
@@ -225,7 +212,10 @@ const FormRealisasiRenaksiIndividu: React.FC<FormRealisasiRenaksiIndividuProps> 
                                 className="w-full border rounded px-2 py-1 text-sm mb-1"
                                 step="0.01"
                                 name={`realisasi[${target.targetId}][${target.tahun}]`}
-                                value={target.realisasi || ""}
+                                value={target.realisasi ?? ''}
+                                onFocus={(event) => {
+                                    if (event.currentTarget.value === '0') event.currentTarget.select();
+                                }}
                                 onChange={(event) =>
                                     handleChange(target.targetId, target.tahun, event.target.value)
                                 }

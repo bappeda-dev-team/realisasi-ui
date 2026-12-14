@@ -26,6 +26,7 @@ import FormFaktorPenunjangRenjaIndividuKegiatan from "../_modals/faktor-penunjan
 import FormFaktorPenghambatRenjaIndividuKegiatan from "../_modals/faktor-penghambat/FormFaktorPenghambatRenjaIndividuKegiatan";
 import FormFaktorPenunjangRenjaIndividuSubKegiatan from "../_modals/faktor-penunjang/FormFaktorPenunjangRenjaIndividuSubKegiatan";
 import FormFaktorPenghambatRenjaIndividuSubKegiatan from "../_modals/faktor-penghambat/FormFaktorPenghambatRenjaIndividuSubKegiatan";
+import FormKeteranganRenjaIndividu from "../_modals/FormKeteranganRenjaIndividu";
 import { ROLES } from "@/constants/roles";
 import { canEditIndividuRenjaRealisasi } from "@/lib/rbac";
 import { getSessionId } from '@/lib/session';
@@ -85,6 +86,8 @@ const KegiatanSubKegiatanTable = () => {
     const [selectedFaktorRow, setSelectedFaktorRow] = useState<RenjaRow | null>(null);
     const [isFaktorPenunjangModalOpen, setIsFaktorPenunjangModalOpen] = useState(false);
     const [isFaktorPenghambatModalOpen, setIsFaktorPenghambatModalOpen] = useState(false);
+    const [isKeteranganModalOpen, setIsKeteranganModalOpen] = useState(false);
+    const [selectedKeteranganRow, setSelectedKeteranganRow] = useState<RenjaRow | null>(null);
     const [isSyncing, setIsSyncing] = useState(false);
     const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
 
@@ -166,13 +169,14 @@ const KegiatanSubKegiatanTable = () => {
                     indikator: item.indikator ?? "-",
                     targetId: item.kodeTarget ?? "",
                     target: String(item.target ?? "-"),
-                    realisasi: item.realisasi ?? 0,
+                     realisasi: item.realisasi ?? null,
                     satuan: "%",
                     tahun: item.tahun ?? activatedTahun ?? "",
                     bulan: item.bulan ?? bulanName ?? undefined,
                     jenisRealisasi: (item.jenisRealisasi as JenisRealisasiValue) ?? null,
-                    capaian: String(item.capaian ?? "-"),
-                    keteranganCapaian: item.keteranganCapaian ?? "-",
+                     capaian: String(item.capaian ?? "-"),
+                     keteranganCapaian: item.keteranganCapaian ?? "-",
+                     keterangan: item.keterangan ?? null,
                     pagu: item.pagu ?? null,
                     realisasiPagu: item.realisasi ?? null,
                     satuanPagu: "Rupiah",
@@ -223,8 +227,9 @@ const KegiatanSubKegiatanTable = () => {
                             tahun: String(data.tahun_aktif ?? activatedTahun ?? ""),
                             bulan: bulanName ?? undefined,
                             jenisRealisasi: DEFAULT_JENIS_REALISASI,
-                            capaian: "-",
-                            keteranganCapaian: "-",
+                             capaian: "-",
+                             keteranganCapaian: "-",
+                             keterangan: null,
                             pagu: renjaItem.pagu_kegiatan ?? null,
                             realisasiPagu: null,
                             satuanPagu: "Rupiah",
@@ -254,13 +259,14 @@ const KegiatanSubKegiatanTable = () => {
                     indikator: indikator.indikator ?? "-",
                     targetId: t.kode_target ?? "",
                     target: String(t.target ?? "-"),
-                    realisasi: t.realisasi_target ?? 0,
+                     realisasi: t.realisasi_target ?? null,
                     satuan: t.satuan ?? "%",
                     tahun: String(t.tahun ?? data.tahun_aktif ?? activatedTahun ?? ""),
                     bulan: bulanName ?? undefined,
                     jenisRealisasi: (t.jenis_realisasi as JenisRealisasiValue) ?? null,
                     capaian: t.capaian_target != null ? String(t.capaian_target) : "-",
                     keteranganCapaian: t.keterangan_capaian_target ?? "-",
+                    keterangan: t.keterangan ?? null,
                     pagu: renjaItem.pagu_kegiatan ?? null,
                     realisasiPagu: t.realisasi_pagu ?? null,
                     satuanPagu: "Rupiah",
@@ -295,6 +301,7 @@ const KegiatanSubKegiatanTable = () => {
                         jenisRealisasi: DEFAULT_JENIS_REALISASI,
                         capaian: "-",
                         keteranganCapaian: "-",
+                        keterangan: null,
                         pagu: renjaItem.pagu_kegiatan ?? null,
                         realisasiPagu: null,
                         satuanPagu: "Rupiah",
@@ -359,6 +366,7 @@ const KegiatanSubKegiatanTable = () => {
                     jenisRealisasi: item.jenisRealisasi as JenisRealisasiValue,
                     capaian: String(item.capaian ?? "-"),
                     keteranganCapaian: item.keteranganCapaian ?? "-",
+                    keterangan: item.keterangan ?? null,
                     pagu: item.pagu ?? null,
                     realisasiPagu: item.realisasiPagu ?? null,
                     satuanPagu: "Rupiah",
@@ -411,6 +419,7 @@ const KegiatanSubKegiatanTable = () => {
                             jenisRealisasi: DEFAULT_JENIS_REALISASI,
                             capaian: "-",
                             keteranganCapaian: "-",
+                            keterangan: null,
                             pagu: renjaItem.pagu_subkegiatan ?? null,
                             realisasiPagu: null,
                             satuanPagu: "Rupiah",
@@ -440,13 +449,14 @@ const KegiatanSubKegiatanTable = () => {
                     indikator: indikator.indikator ?? "-",
                     targetId: t.kode_target ?? "",
                     target: String(t.target ?? "-"),
-                    realisasi: t.realisasi_target ?? 0,
+                     realisasi: t.realisasi_target ?? null,
                     satuan: t.satuan ?? "%",
                     tahun: String(t.tahun ?? data.tahun_aktif ?? activatedTahun ?? ""),
                     bulan: bulanName ?? undefined,
                     jenisRealisasi: (t.jenis_realisasi as JenisRealisasiValue) ?? null,
                     capaian: t.capaian_target != null ? String(t.capaian_target) : "-",
                     keteranganCapaian: t.keterangan_capaian_target ?? "-",
+                    keterangan: t.keterangan ?? null,
                     pagu: renjaItem.pagu_subkegiatan ?? null,
                     realisasiPagu: t.realisasi_pagu ?? null,
                     satuanPagu: "Rupiah",
@@ -481,6 +491,7 @@ const KegiatanSubKegiatanTable = () => {
                         jenisRealisasi: DEFAULT_JENIS_REALISASI,
                         capaian: "-",
                         keteranganCapaian: "-",
+                        keterangan: null,
                         pagu: renjaItem.pagu_subkegiatan ?? null,
                         realisasiPagu: null,
                         satuanPagu: "Rupiah",
@@ -585,6 +596,17 @@ const KegiatanSubKegiatanTable = () => {
     const handleCloseFaktorPenghambat = () => {
         setIsFaktorPenghambatModalOpen(false);
         setSelectedFaktorRow(null);
+    };
+
+    const handleOpenKeterangan = (row: RenjaRow) => {
+        if (!canEditRealisasi) return;
+        setSelectedKeteranganRow(row);
+        setIsKeteranganModalOpen(true);
+    };
+
+    const handleCloseKeterangan = () => {
+        setIsKeteranganModalOpen(false);
+        setSelectedKeteranganRow(null);
     };
 
     const handleRealisasiSuccess = (updatedTargets: RenjaTarget[]) => {
@@ -857,8 +879,9 @@ const KegiatanSubKegiatanTable = () => {
                                     <td rowSpan={2} className="border-r border-b px-6 py-3 min-w-[300px]"><div className="flex flex-col items-center"><span>Indikator</span><span>(4)</span></div></td>
                                     <th colSpan={4} className="border-l border-b px-6 py-3 min-w-[100px]">Realisasi - Renja</th>
                                     <th colSpan={4} className="border-l border-b px-6 py-3 min-w-[100px]">Realisasi - Renja Pagu</th>
-                                    <th rowSpan={2} className="border-l border-b px-6 py-3 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penunjang</span><span>(13)</span></div></th>
-                                    <th rowSpan={2} className="border-l border-b px-6 py-3 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penghambat</span><span>(14)</span></div></th>
+                                     <th rowSpan={2} className="border-l border-b px-6 py-3 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penunjang</span><span>(13)</span></div></th>
+                                     <th rowSpan={2} className="border-l border-b px-6 py-3 min-w-[250px] text-center"><div className="flex flex-col items-center"><span>Faktor Penghambat</span><span>(14)</span></div></th>
+                                     <th rowSpan={2} className="border-l border-b px-6 py-3 min-w-[180px] text-center"><div className="flex flex-col items-center"><span>Keterangan</span><span>(15)</span></div></th>
                                 </tr>
                                 <tr className={headerColor}>
                                     <th className="border-l border-b px-6 py-3 min-w-[70px]"><div className="flex flex-col items-center"><span>Target (%)</span><span>(5)</span></div></th>
@@ -872,9 +895,12 @@ const KegiatanSubKegiatanTable = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {rows.map((row, index) => {
-                                    const target = row.targets[0];
-                                    const jenisLabel = row.jenisRenja === "KEGIATAN" ? "KEGIATAN" : "SUB KEGIATAN";
+                                 {rows.map((row, index) => {
+                                     const target = row.targets[0];
+                                     const hasRealisasi = target?.realisasi !== null
+                                         && target?.realisasi !== undefined
+                                         && String(target.realisasi).trim() !== "";
+                                     const jenisLabel = row.jenisRenja === "KEGIATAN" ? "KEGIATAN" : "SUB KEGIATAN";
                                     const isFirstInProgram = index === 0 || (rows[index - 1]?.kodeProgram || "") !== (row.kodeProgram || "");
                                     const programNumber = rows.slice(0, index + 1).filter((r, i) => i === 0 || (rows[i - 1]?.kodeProgram || "") !== (r.kodeProgram || "")).length;
                                     // hitung berapa banyak group yang sama di baris (row) kegiatan dan subkegiatan
@@ -964,30 +990,44 @@ const KegiatanSubKegiatanTable = () => {
                                                 <div className="flex flex-col items-center gap-2">
                                                     <span>{target?.faktorPenunjang || "-"}</span>
                                                     {canEditRealisasi && (
-                                                        <ButtonGreenBorder
-                                                            className="w-full max-w-[120px] text-xs py-0.5"
-                                                            disabled={!!row.indikatorNull}
-                                                            onClick={() => handleOpenFaktorPenunjang(row)}
+                                                         <ButtonGreenBorder
+                                                             className="w-full max-w-[120px] text-xs py-0.5"
+                                                             disabled={!!row.indikatorNull || !hasRealisasi}
+                                                             onClick={() => handleOpenFaktorPenunjang(row)}
                                                         >
                                                             Faktor
                                                         </ButtonGreenBorder>
                                                     )}
                                                 </div>
                                             </td>
-                                            <td className="border-r border-b border-emerald-500 px-6 py-4">
-                                                <div className="flex flex-col items-center gap-2">
-                                                    <span>{target?.faktorPenghambat || "-"}</span>
+                                             <td className="border-r border-b border-emerald-500 px-6 py-4">
+                                                 <div className="flex flex-col items-center gap-2">
+                                                     <span>{target?.faktorPenghambat || "-"}</span>
                                                     {canEditRealisasi && (
-                                                        <ButtonGreenBorder
-                                                            className="w-full max-w-[120px] text-xs py-0.5"
-                                                            disabled={!!row.indikatorNull}
-                                                            onClick={() => handleOpenFaktorPenghambat(row)}
+                                                         <ButtonGreenBorder
+                                                             className="w-full max-w-[120px] text-xs py-0.5"
+                                                             disabled={!!row.indikatorNull || !hasRealisasi}
+                                                             onClick={() => handleOpenFaktorPenghambat(row)}
                                                         >
                                                             Faktor
                                                         </ButtonGreenBorder>
-                                                    )}
-                                                </div>
-                                            </td>
+                                                     )}
+                                                 </div>
+                                             </td>
+                                             <td className="border-r border-b border-emerald-500 px-6 py-4">
+                                                 <div className="flex flex-col items-center gap-2">
+                                                     <span>{target?.keterangan || "-"}</span>
+                                                     {canEditRealisasi && (
+                                                         <ButtonGreenBorder
+                                                             className="w-full max-w-[120px] text-xs py-0.5"
+                                                             disabled={!!row.indikatorNull}
+                                                             onClick={() => handleOpenKeterangan(row)}
+                                                         >
+                                                             Keterangan
+                                                         </ButtonGreenBorder>
+                                                     )}
+                                                 </div>
+                                             </td>
                                         </tr>
                                     );
                                 })}
@@ -1029,6 +1069,35 @@ const KegiatanSubKegiatanTable = () => {
                 </FormModal>
             )}
 
+            {canEditRealisasi && selectedKeteranganRow && (
+                <FormModal
+                    isOpen={isKeteranganModalOpen}
+                    onClose={handleCloseKeterangan}
+                    title={`Keterangan - ${selectedKeteranganRow.renja ?? ""}`}
+                >
+                    <FormKeteranganRenjaIndividu
+                        level={selectedKeteranganRow.jenisRenja === "KEGIATAN" ? "kegiatan" : "subkegiatan"}
+                        kodeOpd={selectedKeteranganRow.targets[0]?.kodeOpd ?? effectiveKodeOpd ?? ""}
+                        nip={selectedKeteranganRow.nip ?? effectiveNip ?? ""}
+                        kode={selectedKeteranganRow.targets[0]?.renjaId ?? ""}
+                        kodeIndikator={selectedKeteranganRow.targets[0]?.idIndikator ?? ""}
+                        kodeTarget={selectedKeteranganRow.targets[0]?.targetId ?? ""}
+                        kodePagu={selectedKeteranganRow.targets[0]?.kodePagu ?? ""}
+                        tahun={activatedTahun ?? ""}
+                        bulan={bulanName ?? ""}
+                        levelPegawai={levelPegawai}
+                        currentValue={selectedKeteranganRow.targets[0]?.keterangan}
+                        onSuccess={(value) => {
+                            setRows((previous) => previous.map((row) => row.id === selectedKeteranganRow.id
+                                ? { ...row, targets: row.targets.map((target) => ({ ...target, keterangan: value })) }
+                                : row));
+                            handleCloseKeterangan();
+                            refetch();
+                        }}
+                    />
+                </FormModal>
+            )}
+
             {canEditRealisasi && selectedFaktorRow && (
                 <FormModal
                     isOpen={isFaktorPenunjangModalOpen}
@@ -1038,12 +1107,14 @@ const KegiatanSubKegiatanTable = () => {
                     {selectedFaktorRow.jenisRenja === "KEGIATAN" ? (
                         <FormFaktorPenunjangRenjaIndividuKegiatan
                             kodeOpd={selectedFaktorRow?.targets[0]?.kodeOpd ?? effectiveKodeOpd ?? ""}
-                            kode={selectedFaktorRow?.targets[0]?.kodePk ?? selectedFaktorRow?.targets[0]?.renjaId ?? ""}
+                            nip={selectedFaktorRow?.nip ?? effectiveNip ?? ""}
+                            kode={selectedFaktorRow?.targets[0]?.renjaId ?? ""}
                             kodeIndikator={selectedFaktorRow?.targets[0]?.idIndikator ?? ""}
                             kodeTarget={selectedFaktorRow?.targets[0]?.targetId ?? ""}
                             kodePagu={selectedFaktorRow?.targets[0]?.kodePagu ?? ""}
                             tahun={activatedTahun ?? ""}
                             bulan={bulanName ?? ""}
+                            levelPegawai={levelPegawai}
                             currentValue={selectedFaktorRow?.targets[0]?.faktorPenunjang ?? ""}
                             onClose={handleCloseFaktorPenunjang}
                             onSuccess={() => {
@@ -1054,12 +1125,14 @@ const KegiatanSubKegiatanTable = () => {
                     ) : (
                         <FormFaktorPenunjangRenjaIndividuSubKegiatan
                             kodeOpd={selectedFaktorRow?.targets[0]?.kodeOpd ?? effectiveKodeOpd ?? ""}
-                            kode={selectedFaktorRow?.targets[0]?.kodePk ?? selectedFaktorRow?.targets[0]?.renjaId ?? ""}
+                            nip={selectedFaktorRow?.nip ?? effectiveNip ?? ""}
+                            kode={selectedFaktorRow?.targets[0]?.renjaId ?? ""}
                             kodeIndikator={selectedFaktorRow?.targets[0]?.idIndikator ?? ""}
                             kodeTarget={selectedFaktorRow?.targets[0]?.targetId ?? ""}
                             kodePagu={selectedFaktorRow?.targets[0]?.kodePagu ?? ""}
                             tahun={activatedTahun ?? ""}
                             bulan={bulanName ?? ""}
+                            levelPegawai={levelPegawai}
                             currentValue={selectedFaktorRow?.targets[0]?.faktorPenunjang ?? ""}
                             onClose={handleCloseFaktorPenunjang}
                             onSuccess={() => {
@@ -1080,12 +1153,14 @@ const KegiatanSubKegiatanTable = () => {
                     {selectedFaktorRow.jenisRenja === "KEGIATAN" ? (
                         <FormFaktorPenghambatRenjaIndividuKegiatan
                             kodeOpd={selectedFaktorRow?.targets[0]?.kodeOpd ?? effectiveKodeOpd ?? ""}
-                            kode={selectedFaktorRow?.targets[0]?.kodePk ?? selectedFaktorRow?.targets[0]?.renjaId ?? ""}
+                            nip={selectedFaktorRow?.nip ?? effectiveNip ?? ""}
+                            kode={selectedFaktorRow?.targets[0]?.renjaId ?? ""}
                             kodeIndikator={selectedFaktorRow?.targets[0]?.idIndikator ?? ""}
                             kodeTarget={selectedFaktorRow?.targets[0]?.targetId ?? ""}
                             kodePagu={selectedFaktorRow?.targets[0]?.kodePagu ?? ""}
                             tahun={activatedTahun ?? ""}
                             bulan={bulanName ?? ""}
+                            levelPegawai={levelPegawai}
                             currentValue={selectedFaktorRow?.targets[0]?.faktorPenghambat ?? ""}
                             onClose={handleCloseFaktorPenghambat}
                             onSuccess={() => {
@@ -1096,12 +1171,14 @@ const KegiatanSubKegiatanTable = () => {
                     ) : (
                         <FormFaktorPenghambatRenjaIndividuSubKegiatan
                             kodeOpd={selectedFaktorRow?.targets[0]?.kodeOpd ?? effectiveKodeOpd ?? ""}
-                            kode={selectedFaktorRow?.targets[0]?.kodePk ?? selectedFaktorRow?.targets[0]?.renjaId ?? ""}
+                            nip={selectedFaktorRow?.nip ?? effectiveNip ?? ""}
+                            kode={selectedFaktorRow?.targets[0]?.renjaId ?? ""}
                             kodeIndikator={selectedFaktorRow?.targets[0]?.idIndikator ?? ""}
                             kodeTarget={selectedFaktorRow?.targets[0]?.targetId ?? ""}
                             kodePagu={selectedFaktorRow?.targets[0]?.kodePagu ?? ""}
                             tahun={activatedTahun ?? ""}
                             bulan={bulanName ?? ""}
+                            levelPegawai={levelPegawai}
                             currentValue={selectedFaktorRow?.targets[0]?.faktorPenghambat ?? ""}
                             onClose={handleCloseFaktorPenghambat}
                             onSuccess={() => {

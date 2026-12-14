@@ -11,6 +11,7 @@ interface FormFaktorPenunjangRenaksiIndividuProps {
     targetId: string;
     tahun: string;
     bulan: string;
+    levelPegawai: string;
     nip: string;
     currentValue: string;
     kodeOpd: string;
@@ -24,6 +25,7 @@ const FormFaktorPenunjangRenaksiIndividu: React.FC<FormFaktorPenunjangRenaksiInd
     targetId,
     tahun,
     bulan,
+    levelPegawai,
     nip,
     currentValue,
     kodeOpd,
@@ -61,6 +63,7 @@ const FormFaktorPenunjangRenaksiIndividu: React.FC<FormFaktorPenunjangRenaksiInd
                     nip,
                     tahun,
                     bulan: normalizedBulan,
+                    levelPegawai,
                     kodeRekin,
                     kodeRenaksi: renaksiId,
                     kodePelaksanaan: targetId,

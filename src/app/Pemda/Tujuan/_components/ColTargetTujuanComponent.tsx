@@ -5,25 +5,29 @@ import CapaianKeterangan from "@/components/Global/CapaianKeterangan";
 
 type TargetColProps = {
   target: string;
-  realisasi: string;
+  realisasi: string | number | null | undefined;
   satuan: string;
   capaian: string;
   keteranganCapaian: string;
   buktiPendukung?: string | null;
   faktorPenunjang?: string | null;
   faktorPenghambat?: string | null;
+  keterangan?: string | null;
   canEdit: boolean;
   handleClick?: () => void;
   onEditFaktorPenunjang?: () => void;
   onEditFaktorPenghambat?: () => void;
+  onEditKeterangan?: () => void;
+  hasRealisasi?: boolean;
 };
 
-const convertToDisplayString = (value: string | null | undefined): string => {
+const convertToDisplayString = (value: string | number | null | undefined): string => {
   if (value === null || value === undefined) return '';
   return value.toString().replace(/\./g, ',');
 };
 
-const ColTargetTujuanComponent: React.FC<TargetColProps> = ({ target, realisasi, satuan, capaian, keteranganCapaian, buktiPendukung, faktorPenunjang, faktorPenghambat, canEdit, handleClick, onEditFaktorPenunjang, onEditFaktorPenghambat }) => {
+const ColTargetTujuanComponent: React.FC<TargetColProps> = ({ target, realisasi, satuan, capaian, keteranganCapaian, buktiPendukung, faktorPenunjang, faktorPenghambat, keterangan, canEdit, hasRealisasi: hasRealisasiProp, handleClick, onEditFaktorPenunjang, onEditFaktorPenghambat, onEditKeterangan }) => {
+  const hasRealisasi = hasRealisasiProp ?? (realisasi !== null && realisasi !== undefined && String(realisasi).trim() !== '');
 
   return (
     <React.Fragment>
@@ -47,7 +51,7 @@ const ColTargetTujuanComponent: React.FC<TargetColProps> = ({ target, realisasi,
         <div className="flex flex-col items-center gap-1">
           <span>{faktorPenunjang || '-'}</span>
           {canEdit && onEditFaktorPenunjang && (
-            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditFaktorPenunjang}>
+            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditFaktorPenunjang} disabled={!hasRealisasi}>
               Faktor
             </ButtonGreenBorder>
           )}
@@ -57,8 +61,18 @@ const ColTargetTujuanComponent: React.FC<TargetColProps> = ({ target, realisasi,
         <div className="flex flex-col items-center gap-1">
           <span>{faktorPenghambat || '-'}</span>
           {canEdit && onEditFaktorPenghambat && (
-            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditFaktorPenghambat}>
+            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditFaktorPenghambat} disabled={!hasRealisasi}>
               Faktor
+            </ButtonGreenBorder>
+          )}
+        </div>
+      </td>
+      <td className="border border-red-400 px-6 py-4 text-left">
+        <div className="flex flex-col items-center gap-1">
+          <span>{keterangan || '-'}</span>
+          {canEdit && onEditKeterangan && (
+            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditKeterangan}>
+              Keterangan
             </ButtonGreenBorder>
           )}
         </div>

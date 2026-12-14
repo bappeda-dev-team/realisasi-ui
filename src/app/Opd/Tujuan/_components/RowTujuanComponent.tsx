@@ -6,6 +6,7 @@ import { formatPercentageText } from '@/lib/formatPercentageText';
 import CapaianKeterangan from '@/components/Global/CapaianKeterangan';
 import FormFaktorPenunjang from './FormFaktorPenunjang';
 import FormFaktorPenghambat from './FormFaktorPenghambat';
+import FormKeterangan from './FormKeterangan';
 
 interface RowTujuanComponentProps {
     no: number;
@@ -47,6 +48,7 @@ const RowTujuanComponent: React.FC<RowTujuanComponentProps> = ({
         target: TujuanOpdTargetRealisasiCapaian;
         jenis: 'penunjang' | 'penghambat';
     } | null>(null);
+    const [keteranganTarget, setKeteranganTarget] = useState<TujuanOpdTargetRealisasiCapaian | null>(null);
 
     if (indikatorList.length === 0) {
         return <EmptyIndikatorRow no={no} tujuan={tujuan} tahun={tahun} handleOpenPrintPreview={handleOpenPrintPreview} />
@@ -94,6 +96,7 @@ const RowTujuanComponent: React.FC<RowTujuanComponentProps> = ({
                                 buktiPendukung={target.buktiPendukung}
                                 faktorPenunjang={target.faktorPenunjang}
                                 faktorPenghambat={target.faktorPenghambat}
+                                keterangan={target.keterangan}
                                 canEditRealisasi={!!onOpenRealisasi}
                                 handleClick={onOpenRealisasi ? () => onOpenRealisasi({
                                     kodeTujuanOpd: tujuan.tujuanId,
@@ -112,6 +115,7 @@ const RowTujuanComponent: React.FC<RowTujuanComponentProps> = ({
                                 }) : undefined}
                                 onEditFaktorPenunjang={onOpenRealisasi ? () => setFaktorTarget({ target, jenis: 'penunjang' }) : undefined}
                                 onEditFaktorPenghambat={onOpenRealisasi ? () => setFaktorTarget({ target, jenis: 'penghambat' }) : undefined}
+                                onEditKeterangan={onOpenRealisasi ? () => setKeteranganTarget(target) : undefined}
                             />
                         ) : (
                             <td className="border border-red-400 px-6 py-4 text-center" colSpan={6}>
@@ -168,6 +172,28 @@ const RowTujuanComponent: React.FC<RowTujuanComponentProps> = ({
                     />
                 </FormModal>
             )}
+
+            {keteranganTarget && (
+                <FormModal
+                    isOpen={true}
+                    onClose={() => setKeteranganTarget(null)}
+                    title="Keterangan"
+                >
+                    <FormKeterangan
+                        kodeOpd={kodeOpd}
+                        kodeTujuanOpd={tujuan.tujuanId}
+                        kodeIndikator={keteranganTarget.indikatorId}
+                        kodeTarget={keteranganTarget.targetId}
+                        tahun={tahun}
+                        bulan={bulanKey ?? ''}
+                        currentValue={keteranganTarget.keterangan ?? ''}
+                        onSuccess={() => {
+                            setKeteranganTarget(null);
+                            onFaktorSuccess?.();
+                        }}
+                    />
+                </FormModal>
+            )}
         </>
     );
 }
@@ -219,6 +245,7 @@ const EmptyIndikatorRow: React.FC<{
                         </ButtonGreenBorder>
                     </div>
                 </td>
+                <td className="border border-red-400 px-6 py-4 text-center">-</td>
             </tr>
         )
     }
@@ -232,10 +259,12 @@ type TargetColProps = {
     buktiPendukung?: string | null;
     faktorPenunjang?: string | null;
     faktorPenghambat?: string | null;
+    keterangan?: string | null;
     canEditRealisasi?: boolean;
     handleClick?: () => void;
     onEditFaktorPenunjang?: () => void;
     onEditFaktorPenghambat?: () => void;
+    onEditKeterangan?: () => void;
 };
 
 const convertToDisplayString = (value: string | number | null | undefined): string => {
@@ -243,7 +272,7 @@ const convertToDisplayString = (value: string | number | null | undefined): stri
     return value.toString().replace(/\./g, ',');
 };
 
-const ColTargetTujuanComponent: React.FC<TargetColProps> = ({ target, realisasi, capaian, keteranganCapaian, buktiPendukung, faktorPenunjang, faktorPenghambat, canEditRealisasi, handleClick, onEditFaktorPenunjang, onEditFaktorPenghambat }) => {
+const ColTargetTujuanComponent: React.FC<TargetColProps> = ({ target, realisasi, capaian, keteranganCapaian, buktiPendukung, faktorPenunjang, faktorPenghambat, keterangan, canEditRealisasi, handleClick, onEditFaktorPenunjang, onEditFaktorPenghambat, onEditKeterangan }) => {
     const isRealisasiFilled = realisasi != null && realisasi !== 0;
 
     return (
@@ -288,6 +317,19 @@ const ColTargetTujuanComponent: React.FC<TargetColProps> = ({ target, realisasi,
                             disabled={!isRealisasiFilled}
                         >
                             Faktor
+                        </ButtonGreenBorder>
+                    )}
+                </div>
+            </td>
+            <td className="border border-red-400 px-6 py-4 text-left">
+                <div className="flex flex-col items-center gap-1">
+                    <span>{keterangan || '-'}</span>
+                    {canEditRealisasi && onEditKeterangan && (
+                        <ButtonGreenBorder
+                            className="w-full max-w-[120px] text-xs py-0.5"
+                            onClick={onEditKeterangan}
+                        >
+                            Keterangan
                         </ButtonGreenBorder>
                     )}
                 </div>

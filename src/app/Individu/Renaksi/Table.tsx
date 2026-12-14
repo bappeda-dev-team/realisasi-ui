@@ -8,6 +8,7 @@ import { LoadingBeat } from "@/components/Global/Loading";
 import FormRealisasiRenaksiIndividu from "./_components/FormRealisasiRenaksiIndividu";
 import FormFaktorPenunjangRenaksiIndividu from "./_components/FormFaktorPenunjangRenaksiIndividu";
 import FormFaktorPenghambatRenaksiIndividu from "./_components/FormFaktorPenghambatRenaksiIndividu";
+import FormKeteranganRenaksiIndividu from "./_components/FormKeteranganRenaksiIndividu";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useFilterContext } from "@/context/FilterContext";
@@ -45,6 +46,7 @@ const Table = () => {
   const [selectedFaktorRow, setSelectedFaktorRow] = useState<RenaksiRow | null>(null);
   const [isFaktorPenunjangModalOpen, setIsFaktorPenunjangModalOpen] = useState(false);
   const [isFaktorPenghambatModalOpen, setIsFaktorPenghambatModalOpen] = useState(false);
+  const [isKeteranganModalOpen, setIsKeteranganModalOpen] = useState(false);
   const [isSuccessToastOpen, setIsSuccessToastOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isSyncModalOpen, setIsSyncModalOpen] = useState(false);
@@ -156,10 +158,11 @@ const Table = () => {
             targets: [
               {
                 targetRealisasiId: pelaksanaan.id,
-                renaksiId: renaksi.kode_renaksi,
-                renaksi: renaksi.nama_renaksi ?? "-",
-                nip: payload.pegawai_id ?? user?.nip ?? "-",
-                namaPegawai,
+                 renaksiId: renaksi.kode_renaksi,
+                 renaksi: renaksi.nama_renaksi ?? "-",
+                 nip: payload.pegawai_id ?? user?.nip ?? "-",
+                 levelPegawai,
+                 namaPegawai,
                 rekinId: rekin.kode_pk,
                 rekin: rekin.rekin ?? "-",
                 targetId: pelaksanaan.kode_pelaksanaan,
@@ -172,9 +175,10 @@ const Table = () => {
                 capaian: pelaksanaan.capaian ?? "-",
                 keteranganCapaian: pelaksanaan.keterangan_capaian ?? "-",
                 faktorPenunjang: pelaksanaan.faktor_penunjang || "-",
-                faktorPenghambat: pelaksanaan.faktor_penghambat || "-",
-                buktiPendukung: pelaksanaan.bukti_pendukung || null,
-                keteranganBuktiPendukung: pelaksanaan.keterangan_bukti_pendukung || null,
+                 faktorPenghambat: pelaksanaan.faktor_penghambat || "-",
+                 buktiPendukung: pelaksanaan.bukti_pendukung || null,
+                 keteranganBuktiPendukung: pelaksanaan.keterangan_bukti_pendukung || null,
+                 keterangan: pelaksanaan.keterangan || null,
                 rencanaKinerja: rekin.rekin ?? "-",
                 kodeOpd: payload.kode_opd ?? "",
                 anggaran: String(renaksi.anggaran_renaksi ?? "-"),
@@ -229,6 +233,17 @@ const Table = () => {
     setSelectedFaktorRow(null);
   };
 
+  const handleOpenKeterangan = (row: RenaksiRow) => {
+    if (!canEditRealisasi) return;
+    setSelectedFaktorRow(row);
+    setIsKeteranganModalOpen(true);
+  };
+
+  const handleCloseKeterangan = () => {
+    setIsKeteranganModalOpen(false);
+    setSelectedFaktorRow(null);
+  };
+
   const handleRealisasiSuccess = (updatedTargets: RenaksiTarget[]) => {
     if (!selectedRow) return;
     setRows((previous) =>
@@ -260,7 +275,7 @@ const Table = () => {
     const tableHead = isLevel1 ? [[
       "No", "Kode Renaksi", "Rencana Aksi", "Sasaran Kinerja", "Subkegiatan",
       "Anggaran (Rp)", "Target (%)", "Realisasi (%)", "Capaian (%)",
-      "Keterangan Capaian", "Faktor Penunjang", "Faktor Penghambat",
+       "Keterangan Capaian", "Faktor Penunjang", "Faktor Penghambat",
     ]] : [[
       "No",
       "Sasaran Kinerja",
@@ -270,9 +285,10 @@ const Table = () => {
       "Target (%)",
       "Realisasi (%)",
       "Capaian (%)",
-      "Keterangan Capaian",
-      "Faktor Penunjang",
-      "Faktor Penghambat",
+       "Keterangan Capaian",
+       "Faktor Penunjang",
+       "Faktor Penghambat",
+       "Keterangan",
     ]];
 
     const tableBody: any[] = [];
@@ -301,8 +317,9 @@ const Table = () => {
           target?.realisasi ?? 0,
           formatPercentageText(target?.capaian || "-").replace(/%$/, ""),
           formatPercentageText(target?.keteranganCapaian || "-"),
-          target?.faktorPenunjang || "-",
-          target?.faktorPenghambat || "-",
+           target?.faktorPenunjang || "-",
+           target?.faktorPenghambat || "-",
+           target?.keterangan || "-",
         ];
 
         if (targetIndex === 0) {
@@ -607,6 +624,12 @@ const Table = () => {
               >
                 <div className="flex flex-col items-center"><span>Faktor Penghambat</span><span>(11)</span></div>
               </th>
+              <th
+                rowSpan={2}
+                className="border-l border-b px-6 py-3 min-w-[250px] text-center"
+              >
+                <div className="flex flex-col items-center"><span>Keterangan</span><span>(12)</span></div>
+              </th>
             </tr>
             <tr className={headerColor}>
               <th className="border-l border-b px-6 py-3 min-w-[50px]"><div className="flex flex-col items-center"><span>Target (%)</span><span>(6)</span></div></th>
@@ -676,7 +699,7 @@ const Table = () => {
                     </div>
                   </td>
                   <td className="border-r border-b border-emerald-500 px-6 py-4">
-                    <div className="flex flex-col items-center gap-2">
+                   <div className="flex flex-col items-center gap-2">
                       <span>{target?.faktorPenghambat || "-"}</span>
                       {canEditRealisasi && (
                         <ButtonGreenBorder
@@ -685,6 +708,19 @@ const Table = () => {
                           disabled={!isRealisasiFilled}
                         >
                           Faktor
+                        </ButtonGreenBorder>
+                      )}
+                    </div>
+                  </td>
+                  <td className="border-r border-b border-emerald-500 px-6 py-4">
+                    <div className="flex flex-col items-center gap-2">
+                      <span>{target?.keterangan || "-"}</span>
+                      {canEditRealisasi && (
+                        <ButtonGreenBorder
+                          className="w-full max-w-[120px] text-xs py-0.5"
+                          onClick={() => handleOpenKeterangan(row)}
+                        >
+                          Keterangan
                         </ButtonGreenBorder>
                       )}
                     </div>
@@ -721,6 +757,7 @@ const Table = () => {
             targetId={selectedFaktorRow?.targets[0]?.targetId ?? ""}
             tahun={String(activatedTahun ?? "")}
             bulan={String(activatedBulan ?? "")}
+            levelPegawai={levelPegawai}
             nip={selectedFaktorRow?.nip ?? ""}
             currentValue={selectedFaktorRow?.targets[0]?.faktorPenunjang ?? ""}
             kodeOpd={selectedFaktorRow?.targets[0]?.kodeOpd ?? ""}
@@ -741,12 +778,33 @@ const Table = () => {
             targetId={selectedFaktorRow?.targets[0]?.targetId ?? ""}
             tahun={String(activatedTahun ?? "")}
             bulan={String(activatedBulan ?? "")}
+            levelPegawai={levelPegawai}
             nip={selectedFaktorRow?.nip ?? ""}
             currentValue={selectedFaktorRow?.targets[0]?.faktorPenghambat ?? ""}
             kodeOpd={selectedFaktorRow?.targets[0]?.kodeOpd ?? ""}
             kodeRekin={selectedFaktorRow?.targets[0]?.kodeRekin ?? ""}
             onClose={handleCloseFaktorPenghambat}
             onSuccess={() => { handleCloseFaktorPenghambat(); refetch(); }}
+          />
+        </FormModal>
+      )}
+      {canEditRealisasi && (
+        <FormModal
+          isOpen={isKeteranganModalOpen}
+          onClose={handleCloseKeterangan}
+          title={`Keterangan - ${selectedFaktorRow?.renaksi ?? ""}`}
+        >
+          <FormKeteranganRenaksiIndividu
+            renaksiId={selectedFaktorRow?.targets[0]?.renaksiId ?? ""}
+            targetId={selectedFaktorRow?.targets[0]?.targetId ?? ""}
+            tahun={String(activatedTahun ?? "")}
+            bulan={String(activatedBulan ?? "")}
+            levelPegawai={levelPegawai}
+            nip={selectedFaktorRow?.nip ?? ""}
+            currentValue={selectedFaktorRow?.targets[0]?.keterangan ?? ""}
+            kodeOpd={selectedFaktorRow?.targets[0]?.kodeOpd ?? ""}
+            kodeRekin={selectedFaktorRow?.targets[0]?.kodeRekin ?? ""}
+            onSuccess={() => { handleCloseKeterangan(); refetch(); }}
           />
         </FormModal>
       )}

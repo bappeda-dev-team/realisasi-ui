@@ -5,6 +5,7 @@ import ColTargetTujuanComponent from "./ColTargetTujuanComponent";
 import { TargetRealisasiCapaian, TujuanPemdaRealisasiGrouped } from "@/types";
 import FormFaktorPenunjang from "./FormFaktorPenunjang";
 import FormFaktorPenghambat from "./FormFaktorPenghambat";
+import FormKeterangan from "./FormKeterangan";
 
 interface RowTujuanComponentProps {
     no: number;
@@ -33,6 +34,7 @@ const RowTujuanComponent: React.FC<RowTujuanComponentProps> = ({
         indikatorId: string;
         jenis: 'penunjang' | 'penghambat';
     } | null>(null);
+    const [keteranganTarget, setKeteranganTarget] = useState<TargetRealisasiCapaian | null>(null);
 
     if (indikatorList.length === 0) {
         return <EmptyIndikatorRow no={no} tujuan={tujuan} tahun={tahun} handleOpenPrintPreview={handleOpenPrintPreview} />;
@@ -69,16 +71,19 @@ const RowTujuanComponent: React.FC<RowTujuanComponentProps> = ({
                             <ColTargetTujuanComponent
                                 target={target.target}
                                 satuan={target.satuan}
-                                realisasi={String(target.realisasi ?? 0)}
+                                 realisasi={String(target.realisasi ?? 0)}
+                                 hasRealisasi={target.realisasi !== null && target.realisasi !== undefined && String(target.realisasi).trim() !== ''}
                             buktiPendukung={target.buktiPendukung}
                                 capaian={target.capaian}
                                 keteranganCapaian={target.keteranganCapaian}
                                 faktorPenunjang={target.faktorPenunjang}
                                 faktorPenghambat={target.faktorPenghambat}
+                                keterangan={target.keterangan}
                                 canEdit={canEdit}
                                 handleClick={canEdit ? () => handleOpenModal([target]) : undefined}
-                                onEditFaktorPenunjang={canEdit ? () => setFaktorTarget({ target, indikatorId: indikator.id, jenis: 'penunjang' }) : undefined}
-                                onEditFaktorPenghambat={canEdit ? () => setFaktorTarget({ target, indikatorId: indikator.id, jenis: 'penghambat' }) : undefined}
+                                 onEditFaktorPenunjang={canEdit ? () => setFaktorTarget({ target, indikatorId: indikator.id, jenis: 'penunjang' }) : undefined}
+                                 onEditFaktorPenghambat={canEdit ? () => setFaktorTarget({ target, indikatorId: indikator.id, jenis: 'penghambat' }) : undefined}
+                                 onEditKeterangan={canEdit ? () => setKeteranganTarget(target) : undefined}
                             />
                         ) : (
                             <td className="border border-red-400 px-6 py-4 text-center" colSpan={6}>
@@ -132,6 +137,27 @@ const RowTujuanComponent: React.FC<RowTujuanComponentProps> = ({
                     />
                 </FormModal>
             )}
+
+            {keteranganTarget && (
+                <FormModal
+                    isOpen={true}
+                    onClose={() => setKeteranganTarget(null)}
+                    title={`Keterangan - ${keteranganTarget.indikator}`}
+                >
+                    <FormKeterangan
+                        kodeTujuanPemda={tujuan.tujuanId}
+                        kodeIndikator={keteranganTarget.indikatorId}
+                        kodeTarget={keteranganTarget.targetId}
+                        tahun={String(tahun)}
+                        bulan={bulanKey ?? ''}
+                        currentValue={keteranganTarget.keterangan ?? ''}
+                        onSuccess={() => {
+                            setKeteranganTarget(null);
+                            onFaktorSuccess?.();
+                        }}
+                    />
+                </FormModal>
+            )}
         </>
     );
 };
@@ -179,6 +205,7 @@ const EmptyIndikatorRow: React.FC<{
                     </ButtonGreenBorder>
                 </div>
             </td>
+            <td className="border border-red-400 px-6 py-4 text-center">-</td>
         </tr>
     );
 };

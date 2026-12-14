@@ -10,6 +10,7 @@ import { useSubmitData } from "@/hooks/useSubmitData";
 import { getMonthKey, getMonthName } from "@/lib/months";
 import { getSessionId, notifySessionExpired } from "@/lib/session";
 import { isPdfFile, PDF_UPLOAD_ERROR } from "@/lib/file-validation";
+import { getEffectiveUserLevel } from "@/lib/userLevelStyle";
 
 type FormRealisasiRenjaTargetIndividuProgramProps = FormProps<RenjaTarget[], RenjaTarget[]>;
 
@@ -22,7 +23,8 @@ interface ProgramRealisasiRequest {
   kodeIndikator: string;
   kodeTarget: string;
   kodePagu: string;
-  realisasi: number;
+  levelPegawai: string;
+  realisasi: number | null;
   jenisRealisasi: null;
   buktiPendukung?: string | null;
   keteranganBuktiPendukung?: string | null;
@@ -32,7 +34,7 @@ const FormRealisasiRenjaTargetIndividuProgram: React.FC<FormRealisasiRenjaTarget
   const [formData, setFormData] = useState<RenjaTarget[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
-  const { tahun: selectedTahun, activatedBulan, activatedDinas } = useFilterContext();
+  const { tahun: selectedTahun, activatedBulan, activatedDinas, activatedLevelRole } = useFilterContext();
   const { user } = useUserContext();
   const monthKey = getMonthKey(activatedBulan);
   const monthLabel = getMonthName(activatedBulan);
@@ -41,6 +43,7 @@ const FormRealisasiRenjaTargetIndividuProgram: React.FC<FormRealisasiRenjaTarget
   // Determine kodeOpd: prefer activatedDinas if admin-scoped, fall back to user's kode_opd
   const effectiveKodeOpd =
     activatedDinas ?? user?.kode_opd ?? "";
+  const levelPegawai = activatedLevelRole || getEffectiveUserLevel(user, activatedLevelRole) || "";
 
   const submitUrl = '/api/v1/realisasi/renja_individu/program';
 
@@ -66,7 +69,7 @@ const FormRealisasiRenjaTargetIndividuProgram: React.FC<FormRealisasiRenjaTarget
     setFormData((previous) =>
       previous.map((item) =>
         item.targetId === targetId && item.tahun === tahun
-          ? { ...item, realisasi: isNaN(parsedValue) ? 0 : parsedValue }
+          ? { ...item, realisasi: value.trim() === "" || isNaN(parsedValue) ? 0 : parsedValue }
           : item
       )
     );
@@ -167,9 +170,10 @@ const FormRealisasiRenjaTargetIndividuProgram: React.FC<FormRealisasiRenjaTarget
       nip: item.nip,
       kodeProgram: item.kodePk || item.kodeRenja,
       kodeIndikator: item.idIndikator,
-      kodeTarget: item.targetId,
-      kodePagu: item.kodePagu ?? "",
-      realisasi: item.realisasi,
+       kodeTarget: item.targetId,
+       kodePagu: item.kodePagu ?? "",
+       levelPegawai: levelPegawai.trim().toLowerCase(),
+        realisasi: item.realisasi ?? 0,
       jenisRealisasi: null,
       buktiPendukung: item.buktiPendukung,
       keteranganBuktiPendukung: item.keteranganBuktiPendukung,
@@ -236,7 +240,10 @@ const FormRealisasiRenjaTargetIndividuProgram: React.FC<FormRealisasiRenjaTarget
                 className="w-full border rounded px-2 py-1 text-sm mb-1"
                 step="0.01"
                 name={`realisasi[${target.targetId}][${target.tahun}]`}
-                value={target.realisasi || ''}
+                value={target.realisasi ?? ''}
+                onFocus={(event) => {
+                  if (event.currentTarget.value === '0') event.currentTarget.select();
+                }}
                 onChange={(event) =>
                   handleChange(target.targetId, target.tahun, event.target.value)
                 }

@@ -6,6 +6,7 @@ import { formatPercentageText } from "@/lib/formatPercentageText";
 import CapaianKeterangan from "@/components/Global/CapaianKeterangan";
 import FormFaktorPenunjangSasaran from "./FormFaktorPenunjangSasaran";
 import FormFaktorPenghambatSasaran from "./FormFaktorPenghambatSasaran";
+import FormKeteranganSasaran from "./FormKeteranganSasaran";
 
 interface RowSasaranComponentProps {
   no: number;
@@ -34,6 +35,7 @@ export default function RowSasaranComponent({
     indikatorId: string;
     jenis: 'penunjang' | 'penghambat';
   } | null>(null);
+  const [keteranganTarget, setKeteranganTarget] = useState<TargetRealisasiCapaianSasaran | null>(null);
 
   if (indikatorList.length === 0) {
     return <EmptyIndikatorRow no={no} sasaran={sasaran} tahun={tahun} handleOpenPrintPreview={handleOpenPrintPreview} />;
@@ -69,15 +71,18 @@ export default function RowSasaranComponent({
               <ColTargetSasaran
                 target={target.target}
                 realisasi={target.realisasi}
+                hasRealisasi={target.realisasi !== null && target.realisasi !== undefined && String(target.realisasi).trim() !== ''}
                 capaian={target.capaian}
                 keteranganCapaian={target.keteranganCapaian}
                 buktiPendukung={target.buktiPendukung}
                 faktorPenunjang={target.faktorPenunjang}
                 faktorPenghambat={target.faktorPenghambat}
+                keterangan={target.keterangan}
                 canEdit={canEdit}
                 handleClick={canEdit ? () => handleOpenModal([target]) : undefined}
                 onEditFaktorPenunjang={canEdit ? () => setFaktorTarget({ target, indikatorId: indikator.id, jenis: 'penunjang' }) : undefined}
                 onEditFaktorPenghambat={canEdit ? () => setFaktorTarget({ target, indikatorId: indikator.id, jenis: 'penghambat' }) : undefined}
+                onEditKeterangan={canEdit ? () => setKeteranganTarget(target) : undefined}
               />
             ) : (
               <td
@@ -134,6 +139,27 @@ export default function RowSasaranComponent({
           />
         </FormModal>
       )}
+
+      {keteranganTarget && (
+        <FormModal
+          isOpen={true}
+          onClose={() => setKeteranganTarget(null)}
+          title={`Keterangan - ${keteranganTarget.indikator}`}
+        >
+          <FormKeteranganSasaran
+            sasaranId={sasaran.sasaranId}
+            indikatorId={keteranganTarget.indikatorId}
+            targetId={keteranganTarget.targetId}
+            tahun={String(tahun)}
+            bulan={bulanKey ?? ''}
+            currentValue={keteranganTarget.keterangan ?? ''}
+            onSuccess={() => {
+              setKeteranganTarget(null);
+              onFaktorSuccess?.();
+            }}
+          />
+        </FormModal>
+      )}
     </>
   );
 }
@@ -178,6 +204,7 @@ const EmptyIndikatorRow: React.FC<{
           </ButtonGreenBorder>
         </div>
       </td>
+      <td className="border border-red-400 px-6 py-4 text-center">-</td>
     </tr>
   );
 };
@@ -189,17 +216,22 @@ const convertToDisplayString = (value: string | number | null | undefined): stri
 
 const ColTargetSasaran: React.FC<{
   target: string;
-  realisasi: number;
+  realisasi: number | null | undefined;
   capaian: string;
   keteranganCapaian: string;
   buktiPendukung?: string | null;
   faktorPenunjang?: string | null;
   faktorPenghambat?: string | null;
+  keterangan?: string | null;
   canEdit?: boolean;
   handleClick?: () => void;
   onEditFaktorPenunjang?: () => void;
   onEditFaktorPenghambat?: () => void;
-}> = ({ target, realisasi, capaian, keteranganCapaian, buktiPendukung, faktorPenunjang, faktorPenghambat, canEdit, handleClick, onEditFaktorPenunjang, onEditFaktorPenghambat }) => {
+  onEditKeterangan?: () => void;
+  hasRealisasi?: boolean;
+}> = ({ target, realisasi, capaian, keteranganCapaian, buktiPendukung, faktorPenunjang, faktorPenghambat, keterangan, canEdit, hasRealisasi: hasRealisasiProp, handleClick, onEditFaktorPenunjang, onEditFaktorPenghambat, onEditKeterangan }) => {
+  const hasRealisasi = hasRealisasiProp ?? (realisasi !== null && realisasi !== undefined && String(realisasi).trim() !== '');
+
   return (
     <>
       <td className="border border-red-400 px-6 py-4 text-center">{convertToDisplayString(target)}</td>
@@ -222,7 +254,7 @@ const ColTargetSasaran: React.FC<{
         <div className="flex flex-col items-center gap-1">
           <span>{faktorPenunjang || '-'}</span>
           {canEdit && onEditFaktorPenunjang && (
-            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditFaktorPenunjang}>
+            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditFaktorPenunjang} disabled={!hasRealisasi}>
               Faktor
             </ButtonGreenBorder>
           )}
@@ -232,8 +264,18 @@ const ColTargetSasaran: React.FC<{
         <div className="flex flex-col items-center gap-1">
           <span>{faktorPenghambat || '-'}</span>
           {canEdit && onEditFaktorPenghambat && (
-            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditFaktorPenghambat}>
+            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditFaktorPenghambat} disabled={!hasRealisasi}>
               Faktor
+            </ButtonGreenBorder>
+          )}
+        </div>
+      </td>
+      <td className="border border-red-400 px-6 py-4 text-left">
+        <div className="flex flex-col items-center gap-1">
+          <span>{keterangan || '-'}</span>
+          {canEdit && onEditKeterangan && (
+            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditKeterangan}>
+              Keterangan
             </ButtonGreenBorder>
           )}
         </div>
