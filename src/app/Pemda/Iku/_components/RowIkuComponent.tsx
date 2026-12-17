@@ -3,6 +3,7 @@ import { IkuPemda, IkuPemdaTargetRealisasiCapaian } from '@/types'
 import { ButtonGreenBorder } from "@/components/Global/Button/button";
 import { formatPercentageText } from '@/lib/formatPercentageText';
 import CapaianKeterangan from '@/components/Global/CapaianKeterangan';
+import LongTextDetail from '@/components/Global/LongTextDetail';
 
 interface RowIkuComponentProps {
     no: number;
@@ -46,10 +47,16 @@ export default function RowIkuComponent({
                     </td>
                 )}
                 <td className="border-r border-b border-sky-500 px-6 py-4 text-center">
-                    {targetList.length > 0 ? targetList[0].faktorPenunjang || "-" : "-"}
+                    <LongTextDetail
+                        value={targetList.length > 0 ? targetList[0].faktorPenunjang : null}
+                        title="Detail Faktor Penunjang"
+                    />
                 </td>
                 <td className="border-r border-b border-sky-500 px-6 py-4 text-center">
-                    {targetList.length > 0 ? targetList[0].faktorPenghambat || "-" : "-"}
+                    <LongTextDetail
+                        value={targetList.length > 0 ? targetList[0].faktorPenghambat : null}
+                        title="Detail Faktor Penghambat"
+                    />
                 </td>
             </tr>
         </>
