@@ -12,6 +12,7 @@ import { getMonthKey, getMonthName } from "@/lib/months";
 import { DEFAULT_JENIS_REALISASI } from "@/lib/jenis-realisasi";
 import { formatPercentageText } from "@/lib/formatPercentageText";
 import CapaianKeterangan from "@/components/Global/CapaianKeterangan";
+import LongTextDetail from "@/components/Global/LongTextDetail";
 import { RekinTarget } from "@/types";
 import { getHeaderColor, getHeaderFillColor, getEffectiveUserLevel } from "@/lib/userLevelStyle";
 import { ROLES } from "@/constants/roles";
@@ -430,12 +431,12 @@ const SasaranOpdTable = ({ hideTitle = false }: SasaranOpdTableProps) => {
                                             </td>
                                             <td className="border-r border-b border-emerald-500 px-6 py-4">
                                                 <div className="flex flex-col items-center gap-2">
-                                                    <span>{target?.faktorPenunjang || "-"}</span>
+                                                     <LongTextDetail value={target?.faktorPenunjang} title="Detail Faktor Penunjang" />
                                                 </div>
                                             </td>
                                             <td className="border-r border-b border-emerald-500 px-6 py-4">
                                                 <div className="flex flex-col items-center gap-2">
-                                                    <span>{target?.faktorPenghambat || "-"}</span>
+                                                     <LongTextDetail value={target?.faktorPenghambat} title="Detail Faktor Penghambat" />
                                                 </div>
                                             </td>
                                         </tr>

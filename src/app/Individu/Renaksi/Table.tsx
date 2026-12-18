@@ -17,6 +17,7 @@ import { useFetchData } from "@/hooks/useFetchData";
 import { getMonthKey, getMonthName } from "@/lib/months";
 import { formatPercentageText } from "@/lib/formatPercentageText";
 import CapaianKeterangan from "@/components/Global/CapaianKeterangan";
+import LongTextDetail from "@/components/Global/LongTextDetail";
 import { RenaksiOpdPenetapanResponse, RenaksiTarget, JenisRealisasiValue } from "@/types";
 import OpdTable, { mapPenetapanToRenaksiRows } from "@/app/Opd/Renaksi/Table";
 import { getEffectiveUserLevel } from "@/lib/userLevelStyle";
@@ -686,43 +687,37 @@ const Table = () => {
                   </td>
                   <td className="border-r border-b border-emerald-500 px-6 py-4">
                     <div className="flex flex-col items-center gap-2">
-                      <span>{target?.faktorPenunjang || "-"}</span>
-                      {canEditRealisasi && (
-                        <ButtonGreenBorder
-                          className="w-full max-w-[120px] text-xs py-0.5"
-                          onClick={isRealisasiFilled ? () => handleOpenFaktorPenunjang(row) : undefined}
-                          disabled={!isRealisasiFilled}
-                        >
-                          Faktor
-                        </ButtonGreenBorder>
-                      )}
+                      <LongTextDetail
+                        value={target?.faktorPenunjang}
+                        title="Detail Faktor Penunjang"
+                        actionLabel="Ubah Faktor"
+                        inlineActionLabel="Faktor"
+                        onAction={canEditRealisasi ? () => handleOpenFaktorPenunjang(row) : undefined}
+                        actionDisabled={!isRealisasiFilled}
+                      />
                     </div>
                   </td>
                   <td className="border-r border-b border-emerald-500 px-6 py-4">
                    <div className="flex flex-col items-center gap-2">
-                      <span>{target?.faktorPenghambat || "-"}</span>
-                      {canEditRealisasi && (
-                        <ButtonGreenBorder
-                          className="w-full max-w-[120px] text-xs py-0.5"
-                          onClick={isRealisasiFilled ? () => handleOpenFaktorPenghambat(row) : undefined}
-                          disabled={!isRealisasiFilled}
-                        >
-                          Faktor
-                        </ButtonGreenBorder>
-                      )}
+                       <LongTextDetail
+                         value={target?.faktorPenghambat}
+                         title="Detail Faktor Penghambat"
+                         actionLabel="Ubah Faktor"
+                         inlineActionLabel="Faktor"
+                         onAction={canEditRealisasi ? () => handleOpenFaktorPenghambat(row) : undefined}
+                         actionDisabled={!isRealisasiFilled}
+                       />
                     </div>
                   </td>
                   <td className="border-r border-b border-emerald-500 px-6 py-4">
                     <div className="flex flex-col items-center gap-2">
-                      <span>{target?.keterangan || "-"}</span>
-                      {canEditRealisasi && (
-                        <ButtonGreenBorder
-                          className="w-full max-w-[120px] text-xs py-0.5"
-                          onClick={() => handleOpenKeterangan(row)}
-                        >
-                          Keterangan
-                        </ButtonGreenBorder>
-                      )}
+                       <LongTextDetail
+                         value={target?.keterangan}
+                         title="Detail Keterangan"
+                         actionLabel="Ubah Keterangan"
+                         inlineActionLabel="Keterangan"
+                         onAction={canEditRealisasi ? () => handleOpenKeterangan(row) : undefined}
+                       />
                     </div>
                   </td>
                 </tr>
