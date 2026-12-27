@@ -4,6 +4,7 @@ import { FormModal } from "@/components/Global/Modal";
 import { SasaranPemdaRealisasiGrouped, TargetRealisasiCapaianSasaran } from "@/types";
 import { formatPercentageText } from "@/lib/formatPercentageText";
 import CapaianKeterangan from "@/components/Global/CapaianKeterangan";
+import LongTextDetail from "@/components/Global/LongTextDetail";
 import FormFaktorPenunjangSasaran from "./FormFaktorPenunjangSasaran";
 import FormFaktorPenghambatSasaran from "./FormFaktorPenghambatSasaran";
 import FormKeteranganSasaran from "./FormKeteranganSasaran";
@@ -252,32 +253,37 @@ const ColTargetSasaran: React.FC<{
       <td className="border border-red-400 px-6 py-4"><CapaianKeterangan buktiPendukung={buktiPendukung}>{formatPercentageText(keteranganCapaian || "-")}</CapaianKeterangan></td>
       <td className="border border-red-400 px-6 py-4">
         <div className="flex flex-col items-center gap-1">
-          <span>{faktorPenunjang || '-'}</span>
-          {canEdit && onEditFaktorPenunjang && (
-            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditFaktorPenunjang} disabled={!hasRealisasi}>
-              Faktor
-            </ButtonGreenBorder>
-          )}
+           <LongTextDetail
+             value={faktorPenunjang}
+             title="Detail Faktor Penunjang"
+             actionLabel="Ubah Faktor"
+             inlineActionLabel="Faktor"
+             onAction={canEdit ? onEditFaktorPenunjang : undefined}
+             actionDisabled={!hasRealisasi}
+           />
         </div>
       </td>
       <td className="border border-red-400 px-6 py-4">
         <div className="flex flex-col items-center gap-1">
-          <span>{faktorPenghambat || '-'}</span>
-          {canEdit && onEditFaktorPenghambat && (
-            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditFaktorPenghambat} disabled={!hasRealisasi}>
-              Faktor
-            </ButtonGreenBorder>
-          )}
+           <LongTextDetail
+             value={faktorPenghambat}
+             title="Detail Faktor Penghambat"
+             actionLabel="Ubah Faktor"
+             inlineActionLabel="Faktor"
+             onAction={canEdit ? onEditFaktorPenghambat : undefined}
+             actionDisabled={!hasRealisasi}
+           />
         </div>
       </td>
       <td className="border border-red-400 px-6 py-4 text-left">
         <div className="flex flex-col items-center gap-1">
-          <span>{keterangan || '-'}</span>
-          {canEdit && onEditKeterangan && (
-            <ButtonGreenBorder className="w-full max-w-[120px] text-xs py-0.5" onClick={onEditKeterangan}>
-              Keterangan
-            </ButtonGreenBorder>
-          )}
+           <LongTextDetail
+             value={keterangan}
+             title="Detail Kesimpulan"
+             actionLabel="Ubah Keterangan"
+             inlineActionLabel="Keterangan"
+             onAction={canEdit ? onEditKeterangan : undefined}
+           />
         </div>
       </td>
     </>

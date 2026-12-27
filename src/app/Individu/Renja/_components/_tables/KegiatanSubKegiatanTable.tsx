@@ -12,6 +12,7 @@ import { getMonthKey, getMonthName } from "@/lib/months";
 import { DEFAULT_JENIS_REALISASI } from "@/lib/jenis-realisasi";
 import { formatPercentageText } from "@/lib/formatPercentageText";
 import CapaianKeterangan from "@/components/Global/CapaianKeterangan";
+import LongTextDetail from "@/components/Global/LongTextDetail";
 import { getHeaderColor, getHeaderFillColor, getEffectiveUserLevel } from "@/lib/userLevelStyle";
 import {
     RenjaTarget,
@@ -988,44 +989,38 @@ const KegiatanSubKegiatanTable = () => {
                                             </td>
                                             <td className="border-r border-b border-emerald-500 px-6 py-4">
                                                 <div className="flex flex-col items-center gap-2">
-                                                    <span>{target?.faktorPenunjang || "-"}</span>
-                                                    {canEditRealisasi && (
-                                                         <ButtonGreenBorder
-                                                             className="w-full max-w-[120px] text-xs py-0.5"
-                                                             disabled={!!row.indikatorNull || !hasRealisasi}
-                                                             onClick={() => handleOpenFaktorPenunjang(row)}
-                                                        >
-                                                            Faktor
-                                                        </ButtonGreenBorder>
-                                                    )}
+                                                     <LongTextDetail
+                                                         value={target?.faktorPenunjang}
+                                                         title="Detail Faktor Penunjang"
+                                                         actionLabel="Ubah Faktor"
+                                                         inlineActionLabel="Faktor"
+                                                         onAction={canEditRealisasi ? () => handleOpenFaktorPenunjang(row) : undefined}
+                                                         actionDisabled={!!row.indikatorNull || !hasRealisasi}
+                                                     />
                                                 </div>
                                             </td>
                                              <td className="border-r border-b border-emerald-500 px-6 py-4">
                                                  <div className="flex flex-col items-center gap-2">
-                                                     <span>{target?.faktorPenghambat || "-"}</span>
-                                                    {canEditRealisasi && (
-                                                         <ButtonGreenBorder
-                                                             className="w-full max-w-[120px] text-xs py-0.5"
-                                                             disabled={!!row.indikatorNull || !hasRealisasi}
-                                                             onClick={() => handleOpenFaktorPenghambat(row)}
-                                                        >
-                                                            Faktor
-                                                        </ButtonGreenBorder>
-                                                     )}
+                                                      <LongTextDetail
+                                                          value={target?.faktorPenghambat}
+                                                          title="Detail Faktor Penghambat"
+                                                          actionLabel="Ubah Faktor"
+                                                          inlineActionLabel="Faktor"
+                                                          onAction={canEditRealisasi ? () => handleOpenFaktorPenghambat(row) : undefined}
+                                                          actionDisabled={!!row.indikatorNull || !hasRealisasi}
+                                                      />
                                                  </div>
                                              </td>
                                              <td className="border-r border-b border-emerald-500 px-6 py-4">
                                                  <div className="flex flex-col items-center gap-2">
-                                                     <span>{target?.keterangan || "-"}</span>
-                                                     {canEditRealisasi && (
-                                                         <ButtonGreenBorder
-                                                             className="w-full max-w-[120px] text-xs py-0.5"
-                                                             disabled={!!row.indikatorNull}
-                                                             onClick={() => handleOpenKeterangan(row)}
-                                                         >
-                                                             Keterangan
-                                                         </ButtonGreenBorder>
-                                                     )}
+                                                      <LongTextDetail
+                                                          value={target?.keterangan}
+                                                          title="Detail Keterangan"
+                                                          actionLabel="Ubah Keterangan"
+                                                          inlineActionLabel="Keterangan"
+                                                          onAction={canEditRealisasi ? () => handleOpenKeterangan(row) : undefined}
+                                                          actionDisabled={!!row.indikatorNull}
+                                                      />
                                                  </div>
                                              </td>
                                         </tr>

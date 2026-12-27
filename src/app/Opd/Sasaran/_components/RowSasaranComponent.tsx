@@ -3,6 +3,7 @@ import { ButtonGreenBorder } from "@/components/Global/Button/button";
 import { SasaranOpdPenetapanGrouped } from '@/types'
 import { formatPercentageText } from '@/lib/formatPercentageText'
 import CapaianKeterangan from '@/components/Global/CapaianKeterangan'
+import LongTextDetail from "@/components/Global/LongTextDetail";
 
 interface RowSasaranOpdComponentProps {
     no: number;
@@ -151,12 +152,12 @@ const ColTargetSasaranComponent: React.FC<TargetColProps> = ({
             <td className="border border-emerald-500 px-6 py-4"><CapaianKeterangan buktiPendukung={buktiPendukung}>{formatPercentageText(keteranganCapaian || '-')}</CapaianKeterangan></td>
             <td className="border border-emerald-500 px-6 py-4">
                 <div className="flex flex-col items-center gap-1">
-                    <span className="whitespace-pre-line">{faktorPenunjang || '-'}</span>
+                     <LongTextDetail value={faktorPenunjang} title="Detail Faktor Penunjang" />
                 </div>
             </td>
             <td className="border border-emerald-500 px-6 py-4">
                 <div className="flex flex-col items-center gap-1">
-                    <span className="whitespace-pre-line">{faktorPenghambat || '-'}</span>
+                     <LongTextDetail value={faktorPenghambat} title="Detail Faktor Penghambat" />
                 </div>
             </td>
         </>

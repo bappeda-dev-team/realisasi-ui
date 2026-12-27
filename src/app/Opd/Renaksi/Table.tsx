@@ -4,6 +4,7 @@ import React from 'react'
 import { ButtonGreenBorder } from '@/components/Global/Button/button'
 import { formatPercentageText } from '@/lib/formatPercentageText'
 import CapaianKeterangan from '@/components/Global/CapaianKeterangan'
+import LongTextDetail from '@/components/Global/LongTextDetail'
 import { RenaksiOpdPenetapanItem } from '@/types'
 
 export interface RenaksiRow {
@@ -149,14 +150,10 @@ const Table: React.FC<TableProps> = ({
                 <CapaianKeterangan buktiPendukung={row.buktiPendukung}>{formatPercentageText(row.keteranganCapaian ?? '-')}</CapaianKeterangan>
               </td>
               <td className="border-r border-b border-emerald-500 px-3 py-4 text-center align-middle">
-                <FaktorCell
-                  value={row.faktorPenunjang}
-                />
+                <LongTextDetail value={row.faktorPenunjang} title="Detail Faktor Penunjang" />
               </td>
               <td className="border-r border-b border-emerald-500 px-3 py-4 text-center align-middle">
-                <FaktorCell
-                  value={row.faktorPenghambat}
-                />
+                <LongTextDetail value={row.faktorPenghambat} title="Detail Faktor Penghambat" />
               </td>
             </tr>
           ))}

@@ -17,6 +17,7 @@ import autoTable from "jspdf-autotable";
 import { getSessionId } from "@/lib/session";
 import { useUserContext } from "@/context/UserContext";
 import { ROLES } from "@/constants/roles";
+import LongTextDetail from "@/components/Global/LongTextDetail";
 
 interface RenjaNodeTargetValue {
     targetRealisasiId?: number | null;
@@ -284,8 +285,8 @@ const transformPenetapanToHierarchy = (response: RenjaPenetapanResponse): RenjaO
     }];
 };
 
-const FaktorCell = ({ value }: { value?: string | null }) => (
-    <span className="whitespace-pre-line">{value || "-"}</span>
+const FaktorCell = ({ value, title }: { value?: string | null; title: string }) => (
+    <LongTextDetail value={value} title={title} />
 );
 
 const Table = () => {
@@ -816,11 +817,13 @@ const Table = () => {
                                                     <td className="border-r border-b border-sky-600 px-6 py-4 align-top">
                                                         <FaktorCell
                                                             value={target.faktorPenunjang}
+                                                            title="Detail Faktor Penunjang"
                                                         />
                                                     </td>
                                                     <td className="border-r border-b border-sky-600 px-6 py-4 align-top">
                                                         <FaktorCell
                                                             value={target.faktorPenghambat}
+                                                            title="Detail Faktor Penghambat"
                                                         />
                                                     </td>
                                                 </>
